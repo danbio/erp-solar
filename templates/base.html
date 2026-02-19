@@ -12,6 +12,11 @@
                 ERP Solar
             {% endblock title %}
         </title>
+        <!-- Google Fonts: Roboto (Web Family — Intelbras brand guide) -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+              rel="stylesheet">
         <!-- Tailwind CSS (compilado) -->
         {% load static %}
         <link rel="stylesheet" href="{% static 'css/output.css' %}">
@@ -38,7 +43,7 @@
                                    class="text-sm font-medium text-gray-300 hover:text-white transition">Sair</a>
                             {% else %}
                                 <a href="{% url 'users:login' %}"
-                               class="rounded-md bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
+                                   class="rounded-md bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
                                     Entrar
                                 </a>
                             {% endif %}
