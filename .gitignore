@@ -1,0 +1,40 @@
+# ─── Python ──────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ─── Virtual Environment ────────────────────────────────────────────
+.venv/
+venv/
+ENV/
+
+# ─── Django ──────────────────────────────────────────────────────────
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/*
+!media/.gitkeep
+
+# ─── Tailwind CSS (output gerado) ───────────────────────────────────
+static/css/output.css
+
+# ─── Variáveis de ambiente ──────────────────────────────────────────
+.env
+
+# ─── IDE ─────────────────────────────────────────────────────────────
+.idea/
+*.swp
+*.swo
+*~
+
+# ─── OS ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── Notas de versão (arquivo temporário) ───────────────────────────
+Notas Versao*.md

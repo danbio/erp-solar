@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="h-full">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>
+            {% block title %}ERP Solar{% endblock %}
+        </title>
+        <!-- Tailwind CSS (compilado) -->
+        {% load static %}
+        <link rel="stylesheet" href="{% static 'css/output.css' %}">
+        {% block extra_css %}{% endblock %}
+    </head>
+    <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+          hx-boost="true"
+          class="h-full bg-gray-50 text-gray-900 antialiased">
+        {% block body %}
+            <!-- ─── Navbar ────────────────────────────────────────────── -->
+            <nav class="bg-night-900 shadow-lg">
+                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div class="flex h-16 items-center justify-between">
+                        <!-- Logo / Nome -->
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl font-bold text-solar-500">☀ ERP Solar</span>
+                        </div>
+                        <!-- Menu principal -->
+                        <div class="hidden md:flex md:items-center md:gap-6">
+                            <a href="{% url 'core:home' %}"
+                               class="text-sm font-medium text-gray-300 hover:text-white transition">Início</a>
+                            {% if user.is_authenticated %}
+                                <span class="text-sm text-gray-400">Olá, {{ user.get_short_name|default:user.username }}</span>
+                                <a href="{% url 'users:logout' %}"
+                                   class="text-sm font-medium text-gray-300 hover:text-white transition">Sair</a>
+                            {% else %}
+                                <a href="{% url 'users:login' %}"
+                                   class="rounded-md bg-solar-500 px-4 py-2 text-sm font-semibold text-night-900 hover:bg-solar-600 transition">
+                                    Entrar
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <!-- ─── Mensagens flash ──────────────────────────────────── -->
+            {% if messages %}
+                <div class="mx-auto max-w-7xl px-4 pt-4">
+                    {% for message in messages %}
+                        <div class="mb-2 rounded-md px-4 py-3 text-sm {% if message.tags == 'success' %}bg-green-100 text-green-800 {% elif message.tags == 'error' %}bg-red-100 text-red-800 {% elif message.tags == 'warning' %}bg-yellow-100 text-yellow-800 {% else %}bg-blue-100 text-blue-800{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <!-- ─── Conteúdo principal ───────────────────────────────── -->
+            <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+                {% block content %}{% endblock %}
+            </main>
+            <!-- ─── Footer ───────────────────────────────────────────── -->
+            <footer class="mt-auto border-t border-gray-200 bg-white">
+                <div class="mx-auto max-w-7xl px-4 py-6 text-center text-sm text-gray-500">
+                    &copy; {% now "Y" %} Optimus — ERP Solar. Todos os direitos reservados.
+                </div>
+            </footer>
+        {% endblock body %}
+        <!-- HTMX -->
+        <script src="{% static 'js/htmx.min.js' %}"></script>
+        {% block extra_js %}{% endblock %}
+    </body>
+</html>

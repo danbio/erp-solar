@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@source "../../templates";
+@source "../../apps/**/templates";
+
+@theme {
+  --color-solar-500: #f59e0b;
+  --color-solar-600: #d97706;
+  --color-solar-700: #b45309;
+  --color-night-900: #111827;
+  --color-success: #10b981;
+  --color-danger: #ef4444;
+  --color-warning: #f59e0b;
+  --font-sans: "Inter", sans-serif;
+}
