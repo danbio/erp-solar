@@ -1,0 +1,31 @@
+{% load icons %}
+<tr id="lead-{{ lead.pk }}" class="hover:bg-gray-50">
+    <td class="px-4 py-3">
+        <a href="{% url 'crm:lead-detail' lead.pk %}"
+           class="font-medium text-slate-title hover:text-solar-600">{{ lead.name }}</a>
+        {% if lead.company %}<p class="text-xs text-slate-muted">{{ lead.company }}</p>{% endif %}
+    </td>
+    <td class="hidden px-4 py-3 md:table-cell">
+        <p class="text-sm text-slate-text">{{ lead.email }}</p>
+        {% if lead.phone %}<p class="text-xs text-slate-muted">{{ lead.phone }}</p>{% endif %}
+    </td>
+    <td class="px-4 py-3">{% include "crm/partials/_lead_status_badge.html" %}</td>
+    <td class="hidden px-4 py-3 lg:table-cell text-sm text-slate-text">{{ lead.get_source_display }}</td>
+    <td class="hidden px-4 py-3 lg:table-cell text-sm text-slate-text">
+        {% if lead.estimated_kwp %}
+            {{ lead.estimated_kwp }} kWp
+        {% else %}
+            —
+        {% endif %}
+    </td>
+    <td class="px-4 py-3 text-right">
+        <div class="flex items-center justify-end gap-3">
+            <a href="{% url 'crm:lead-update' lead.pk %}"
+               class="text-slate-muted hover:text-solar-600 transition"
+               title="Editar">{% icon "editar_linha" css_class="h-4 w-4" %}</a>
+            <a href="{% url 'crm:lead-detail' lead.pk %}"
+               class="text-slate-muted hover:text-solar-600 transition"
+               title="Ver detalhes">{% icon "visualizar_linha" css_class="h-4 w-4" %}</a>
+        </div>
+    </td>
+</tr>

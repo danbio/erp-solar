@@ -1,0 +1,68 @@
+{# Partial HTMX: status + ações da OS #}
+{% load icons %}
+<div id="work-order-status-area">
+    <div class="mb-4">
+        {% with status=work_order.status %}
+            {% if status == "scheduled" %}
+                <span class="inline-flex rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">Agendada</span>
+            {% elif status == "in_progress" %}
+                <span class="inline-flex rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">Em Execução</span>
+            {% elif status == "commissioned" %}
+                <span class="inline-flex rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-800">Comissionada</span>
+            {% elif status == "completed" %}
+                <span class="inline-flex rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Concluída</span>
+            {% elif status == "cancelled" %}
+                <span class="inline-flex rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">Cancelada</span>
+            {% endif %}
+        {% endwith %}
+    </div>
+    <div class="space-y-2">
+        {% with status=work_order.status %}
+            {% if status == "scheduled" %}
+                <form hx-post="{% url 'installation:work-order-transition' work_order.pk 'in_progress' %}"
+                      hx-target="#work-order-status-area"
+                      hx-swap="outerHTML">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="w-full rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
+                        Iniciar Execução
+                    </button>
+                </form>
+            {% elif status == "in_progress" %}
+                <form hx-post="{% url 'installation:work-order-transition' work_order.pk 'commissioned' %}"
+                      hx-target="#work-order-status-area"
+                      hx-swap="outerHTML">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="w-full rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
+                        Registrar Comissionamento
+                    </button>
+                </form>
+            {% elif status == "commissioned" %}
+                <form hx-post="{% url 'installation:work-order-transition' work_order.pk 'completed' %}"
+                      hx-target="#work-order-status-area"
+                      hx-swap="outerHTML">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="w-full rounded-lg bg-success px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition">
+                        Concluir OS
+                    </button>
+                </form>
+            {% elif status == "completed" %}
+                <p class="text-sm text-slate-muted text-center">OS concluída.</p>
+            {% endif %}
+            {% if status in "scheduled,in_progress" %}
+                <form hx-post="{% url 'installation:work-order-transition' work_order.pk 'cancelled' %}"
+                      hx-target="#work-order-status-area"
+                      hx-swap="outerHTML"
+                      hx-confirm="Cancelar esta OS?">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="w-full rounded-lg border border-danger px-4 py-2 text-sm font-medium text-danger hover:bg-red-50 transition">
+                        Cancelar OS
+                    </button>
+                </form>
+            {% endif %}
+        {% endwith %}
+    </div>
+</div>

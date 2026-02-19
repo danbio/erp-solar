@@ -30,6 +30,10 @@ THIRD_PARTY_APPS: list[str] = []
 LOCAL_APPS = [
     "apps.core",
     "apps.users",
+    "apps.crm",
+    "apps.sales",
+    "apps.billing",
+    "apps.installation",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

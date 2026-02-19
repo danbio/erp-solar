@@ -12,40 +12,44 @@
         </p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto mt-12">
             <!-- Card CRM -->
-            <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm hover:shadow-md transition">
+            <a href="{% url 'crm:lead-list' %}"
+               class="rounded-xl border border-slate-border bg-white p-6 shadow-sm hover:shadow-md hover:border-solar-500 transition group">
                 <div class="mb-3 text-solar-500">{% icon "lista_linha" css_class="h-10 w-10" %}</div>
-                <h3 class="text-lg font-semibold text-slate-title mb-2">CRM</h3>
+                <h3 class="text-lg font-semibold text-slate-title mb-2 group-hover:text-solar-600">CRM</h3>
                 <p class="text-sm text-slate-text">Gestão de leads e funil comercial</p>
-            </div>
+            </a>
             <!-- Card Vendas -->
-            <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm hover:shadow-md transition">
+            <a href="{% url 'sales:contract-list' %}"
+               class="rounded-xl border border-slate-border bg-white p-6 shadow-sm hover:shadow-md hover:border-solar-500 transition group">
                 <div class="mb-3 text-solar-500">{% icon "grafico" css_class="h-10 w-10" %}</div>
-                <h3 class="text-lg font-semibold text-slate-title mb-2">Vendas</h3>
+                <h3 class="text-lg font-semibold text-slate-title mb-2 group-hover:text-solar-600">Vendas</h3>
                 <p class="text-sm text-slate-text">Propostas, contratos e negociação</p>
-            </div>
-            <!-- Card Engenharia -->
-            <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm hover:shadow-md transition">
-                <div class="mb-3 text-solar-500">{% icon "ferramenta" css_class="h-10 w-10" %}</div>
-                <h3 class="text-lg font-semibold text-slate-title mb-2">Engenharia</h3>
-                <p class="text-sm text-slate-text">Vistoria, projeto e homologação</p>
+            </a>
+            <!-- Card Engenharia (em breve) -->
+            <div class="rounded-xl border border-dashed border-slate-border bg-slate-bg p-6 shadow-sm opacity-60 cursor-not-allowed">
+                <div class="mb-3 text-slate-muted">{% icon "ferramenta" css_class="h-10 w-10" %}</div>
+                <h3 class="text-lg font-semibold text-slate-muted mb-2">Engenharia</h3>
+                <p class="text-sm text-slate-muted">Em breve — vistoria e projeto</p>
             </div>
             <!-- Card Faturamento -->
-            <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm hover:shadow-md transition">
+            <a href="{% url 'billing:invoice-list' %}"
+               class="rounded-xl border border-slate-border bg-white p-6 shadow-sm hover:shadow-md hover:border-solar-500 transition group">
                 <div class="mb-3 text-solar-500">{% icon "arquivo" css_class="h-10 w-10" %}</div>
-                <h3 class="text-lg font-semibold text-slate-title mb-2">Faturamento</h3>
+                <h3 class="text-lg font-semibold text-slate-title mb-2 group-hover:text-solar-600">Faturamento</h3>
                 <p class="text-sm text-slate-text">Cobrança e controle de entrada</p>
-            </div>
+            </a>
             <!-- Card Instalação -->
-            <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm hover:shadow-md transition">
+            <a href="{% url 'installation:work-order-list' %}"
+               class="rounded-xl border border-slate-border bg-white p-6 shadow-sm hover:shadow-md hover:border-solar-500 transition group">
                 <div class="mb-3 text-solar-500">{% icon "configuracao" css_class="h-10 w-10" %}</div>
-                <h3 class="text-lg font-semibold text-slate-title mb-2">Instalação</h3>
+                <h3 class="text-lg font-semibold text-slate-title mb-2 group-hover:text-solar-600">Instalação</h3>
                 <p class="text-sm text-slate-text">Ordens de serviço e comissionamento</p>
-            </div>
-            <!-- Card Pós-venda -->
-            <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm hover:shadow-md transition">
-                <div class="mb-3 text-solar-500">{% icon "ferramenta_linha" css_class="h-10 w-10" %}</div>
-                <h3 class="text-lg font-semibold text-slate-title mb-2">Pós-venda</h3>
-                <p class="text-sm text-slate-text">Suporte, manutenção e O&M</p>
+            </a>
+            <!-- Card Pós-venda (em breve) -->
+            <div class="rounded-xl border border-dashed border-slate-border bg-slate-bg p-6 shadow-sm opacity-60 cursor-not-allowed">
+                <div class="mb-3 text-slate-muted">{% icon "ferramenta_linha" css_class="h-10 w-10" %}</div>
+                <h3 class="text-lg font-semibold text-slate-muted mb-2">Pós-venda</h3>
+                <p class="text-sm text-slate-muted">Em breve — suporte e O&M</p>
             </div>
         </div>
     </div>

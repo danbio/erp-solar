@@ -34,13 +34,23 @@
                             <span class="text-xl font-bold text-solar-500">☀ ERP Solar</span>
                         </div>
                         <!-- Menu principal -->
-                        <div class="hidden md:flex md:items-center md:gap-6">
+                        <div class="hidden md:flex md:items-center md:gap-1">
                             <a href="{% url 'core:home' %}"
-                               class="text-sm font-medium text-gray-300 hover:text-white transition">Início</a>
+                               class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Início</a>
                             {% if user.is_authenticated %}
-                                <span class="text-sm text-gray-400">Olá, {{ user.get_short_name|default:user.username }}</span>
+                                <a href="{% url 'crm:lead-list' %}"
+                                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">CRM</a>
+                                <a href="{% url 'sales:contract-list' %}"
+                                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Vendas</a>
+                                <a href="{% url 'billing:invoice-list' %}"
+                                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Faturamento</a>
+                                <a href="{% url 'installation:work-order-list' %}"
+                                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Instalação</a>
+                                <span class="ml-4 border-l border-ocean-500 pl-4 text-sm text-gray-400">
+                                    {{ user.get_short_name|default:user.username }}
+                                </span>
                                 <a href="{% url 'users:logout' %}"
-                                   class="text-sm font-medium text-gray-300 hover:text-white transition">Sair</a>
+                                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Sair</a>
                             {% else %}
                                 <a href="{% url 'users:login' %}"
                                    class="rounded-md bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">

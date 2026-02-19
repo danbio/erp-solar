@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}{{ contract.code }} — Contrato{% endblock %}
+{% block content %}
+    <div class="space-y-6">
+        <nav class="flex items-center gap-2 text-sm text-slate-muted">
+            <a href="{% url 'sales:contract-list' %}" class="hover:text-solar-600">Contratos</a>
+            <span>/</span>
+            <span class="text-slate-title">{{ contract.code }}</span>
+        </nav>
+        <div class="flex items-start justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-title">{{ contract.code }}</h1>
+                <p class="text-sm text-slate-text">Cliente: {{ contract.lead.name }}</p>
+            </div>
+            <a href="{% url 'sales:contract-update' contract.pk %}"
+               class="inline-flex items-center gap-2 rounded-lg border border-slate-border px-3 py-1.5 text-sm text-slate-text hover:bg-slate-bg transition">
+                {% icon "editar_linha" css_class="h-4 w-4" %}
+                Editar
+            </a>
+        </div>
+        <div class="grid gap-6 lg:grid-cols-3">
+            {# Dados do contrato #}
+            <div class="lg:col-span-2 space-y-6">
+                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Financeiro</h2>
+                    <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                        <div>
+                            <dt class="text-xs text-slate-muted">Potência</dt>
+                            <dd class="mt-1 text-lg font-semibold text-slate-title">
+                                {{ contract.kwp }} kWp
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Valor Total</dt>
+                            <dd class="mt-1 text-lg font-semibold text-slate-title">
+                                R$ {{ contract.total_value|floatformat:2 }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Entrada</dt>
+                            <dd class="mt-1 text-lg font-semibold {% if contract.payment_entry_status == 'confirmed' %}text-success {% elif contract.payment_entry_status == 'failed' %}text-danger {% else %}text-slate-title{% endif %}">
+                                R$ {{ contract.entry_value|floatformat:2 }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Status da entrada</dt>
+                            <dd class="mt-1">
+                                {% include "sales/partials/_payment_entry_badge.html" %}
+                            </dd>
+                        </div>
+                        {% if contract.payment_confirmed_at %}
+                            <div>
+                                <dt class="text-xs text-slate-muted">Confirmado em</dt>
+                                <dd class="mt-1 text-sm text-slate-title">
+                                    {{ contract.payment_confirmed_at|date:"d/m/Y H:i" }}
+                                </dd>
+                            </div>
+                        {% endif %}
+                    </dl>
+                    {% if contract.notes %}
+                        <div class="mt-4 border-t border-slate-border pt-4">
+                            <p class="text-xs text-slate-muted">Observações</p>
+                            <p class="mt-1 text-sm text-slate-text whitespace-pre-line">{{ contract.notes }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+                {# Log de auditoria #}
+                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Histórico de Transições</h2>
+                    {% with logs=contract.statustransitionlog_set.all %}
+                        {% if logs %}
+                            <ol class="space-y-3">
+                                {% for log in logs %}
+                                    <li class="flex items-center gap-3 text-sm">
+                                        <span class="h-2 w-2 rounded-full bg-solar-500 flex-shrink-0"></span>
+                                        <span class="font-medium text-slate-title">{{ log.from_status }}</span>
+                                        <span class="text-slate-muted">→</span>
+                                        <span class="font-medium text-solar-600">{{ log.to_status }}</span>
+                                        {% if log.user %}
+                                            <span class="text-xs text-slate-muted">por {{ log.user.get_full_name|default:log.user.username }}</span>
+                                        {% endif %}
+                                        <span class="ml-auto text-xs text-slate-muted">{{ log.created_at|date:"d/m/Y H:i" }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ol>
+                        {% else %}
+                            <p class="text-sm text-slate-muted">Nenhuma transição ainda.</p>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+            {# Painel de ações + status #}
+            <div class="space-y-4">
+                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Ações</h2>
+                    {% include "sales/partials/_contract_status.html" %}
+                </div>
+                <div class="rounded-xl border border-slate-border bg-white p-4 shadow-sm text-xs text-slate-muted space-y-1">
+                    <p>Criado em {{ contract.created_at|date:"d/m/Y H:i" }}</p>
+                    <p>Atualizado em {{ contract.updated_at|date:"d/m/Y H:i" }}</p>
+                    {% if contract.created_by %}
+                        <p>Por {{ contract.created_by.get_full_name|default:contract.created_by.username }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

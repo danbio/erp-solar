@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}{{ lead.name }} — CRM{% endblock %}
+{% block content %}
+    <div class="space-y-6">
+        {# Navegação breadcrumb #}
+        <nav class="flex items-center gap-2 text-sm text-slate-muted">
+            <a href="{% url 'crm:lead-list' %}" class="hover:text-solar-600">CRM</a>
+            <span>/</span>
+            <span class="text-slate-title">{{ lead.name }}</span>
+        </nav>
+        <div class="flex items-start justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-title">{{ lead.name }}</h1>
+                {% if lead.company %}<p class="text-sm text-slate-text">{{ lead.company }}</p>{% endif %}
+            </div>
+            <div class="flex items-center gap-3">
+                {% include "crm/partials/_lead_status_badge.html" %}
+                <a href="{% url 'crm:lead-update' lead.pk %}"
+                   class="inline-flex items-center gap-2 rounded-lg border border-slate-border px-3 py-1.5 text-sm text-slate-text hover:bg-slate-bg transition">
+                    {% icon "editar_linha" css_class="h-4 w-4" %}
+                    Editar
+                </a>
+            </div>
+        </div>
+        <div class="grid gap-6 lg:grid-cols-3">
+            {# Dados do lead #}
+            <div class="lg:col-span-2 space-y-6">
+                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Informações</h2>
+                    <dl class="grid grid-cols-2 gap-4">
+                        <div>
+                            <dt class="text-xs text-slate-muted">E-mail</dt>
+                            <dd class="mt-1 text-sm text-slate-title">
+                                {{ lead.email }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Telefone</dt>
+                            <dd class="mt-1 text-sm text-slate-title">
+                                {{ lead.phone|default:"—" }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Origem</dt>
+                            <dd class="mt-1 text-sm text-slate-title">
+                                {{ lead.get_source_display }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">kWp estimado</dt>
+                            <dd class="mt-1 text-sm text-slate-title">
+                                {% if lead.estimated_kwp %}
+                                    {{ lead.estimated_kwp }} kWp
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </dd>
+                        </div>
+                        {% if lead.notes %}
+                            <div class="col-span-2">
+                                <dt class="text-xs text-slate-muted">Observações</dt>
+                                <dd class="mt-1 text-sm text-slate-title whitespace-pre-line">
+                                    {{ lead.notes }}
+                                </dd>
+                            </div>
+                        {% endif %}
+                        {% if lead.lost_reason %}
+                            <div class="col-span-2">
+                                <dt class="text-xs text-slate-muted">Motivo da perda</dt>
+                                <dd class="mt-1 text-sm text-danger">
+                                    {{ lead.lost_reason }}
+                                </dd>
+                            </div>
+                        {% endif %}
+                    </dl>
+                </div>
+                {# Histórico de transições #}
+                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Histórico</h2>
+                    {% with logs=lead.statusTransitionLog_set.all %}
+                        {% if logs %}
+                            <ol class="space-y-3">
+                                {% for log in logs %}
+                                    <li class="flex items-center gap-3 text-sm">
+                                        <span class="h-2 w-2 rounded-full bg-solar-500 flex-shrink-0"></span>
+                                        <span class="text-slate-text">{{ log.from_status }} → {{ log.to_status }}</span>
+                                        <span class="ml-auto text-xs text-slate-muted">{{ log.created_at|date:"d/m/Y H:i" }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ol>
+                        {% else %}
+                            <p class="text-sm text-slate-muted">Nenhuma transição registrada ainda.</p>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+            {# Ações de transição #}
+            <div class="space-y-4">
+                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Próximas Ações</h2>
+                    <div id="transition-actions" class="space-y-2">
+                        {% if lead.status == "lead" %}
+                            <form hx-post="{% url 'crm:lead-transition' lead.pk 'qualified' %}"
+                                  hx-target="#lead-{{ lead.pk }}-status"
+                                  hx-swap="outerHTML">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="w-full rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
+                                    Qualificar Lead
+                                </button>
+                            </form>
+                        {% elif lead.status == "qualified" %}
+                            <form hx-post="{% url 'crm:lead-transition' lead.pk 'proposal_sent' %}"
+                                  hx-target="#transition-actions"
+                                  hx-swap="innerHTML">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="w-full rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
+                                    Marcar Proposta Enviada
+                                </button>
+                            </form>
+                        {% elif lead.status == "proposal_sent" %}
+                            <form hx-post="{% url 'crm:lead-transition' lead.pk 'won' %}"
+                                  hx-target="#transition-actions"
+                                  hx-swap="innerHTML">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="w-full rounded-lg bg-success px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition">
+                                    Marcar como Ganho
+                                </button>
+                            </form>
+                        {% endif %}
+                        {% if lead.status not in "won,lost" %}
+                            <form hx-post="{% url 'crm:lead-transition' lead.pk 'lost' %}"
+                                  hx-target="#transition-actions"
+                                  hx-swap="innerHTML">
+                                {% csrf_token %}
+                                <input type="text"
+                                       name="reason"
+                                       class="mt-2 w-full rounded-lg border border-slate-border px-3 py-2 text-sm focus:border-solar-500 focus:ring-2 focus:ring-solar-500 focus:outline-none"
+                                       placeholder="Motivo da perda…"
+                                       required>
+                                <button type="submit"
+                                        class="mt-2 w-full rounded-lg border border-danger px-4 py-2 text-sm font-medium text-danger hover:bg-red-50 transition">
+                                    Marcar como Perdido
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {# Metadados #}
+                <div class="rounded-xl border border-slate-border bg-white p-4 shadow-sm text-xs text-slate-muted space-y-1">
+                    <p>Criado em {{ lead.created_at|date:"d/m/Y H:i" }}</p>
+                    <p>Atualizado em {{ lead.updated_at|date:"d/m/Y H:i" }}</p>
+                    {% if lead.created_by %}<p>Por {{ lead.created_by.get_full_name|default:lead.created_by.username }}</p>{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{# Partial HTMX: area de status + botões de ação do contrato #}
+{% load icons %}
+<div id="contract-status-area">
+    <div class="flex items-center gap-3 mb-4">
+        {% include "sales/partials/_contract_status_badge.html" %}
+        {% if contract.gate_blocked %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">
+                {% icon "alerta" css_class="h-3 w-3" %}
+                Gate bloqueado
+            </span>
+        {% endif %}
+    </div>
+    {# Mensagem de gate bloqueado #}
+    {% if contract.gate_blocked %}
+        <div class="rounded-lg border border-warning bg-yellow-50 p-4 mb-4">
+            <div class="flex items-start gap-2">
+                {% icon "alerta" css_class="h-5 w-5 text-warning flex-shrink-0 mt-0.5" %}
+                <div>
+                    <p class="text-sm font-medium text-yellow-800">Entrada pendente</p>
+                    <p class="mt-1 text-xs text-yellow-700">
+                        Para avançar para "Pronto p/ Instalação", confirme o recebimento da entrada
+                        de <strong>R$ {{ contract.entry_value|floatformat:2 }}</strong> no módulo de Faturamento.
+                    </p>
+                    <a href="{% url 'billing:invoice-list' %}?contract={{ contract.pk }}"
+                       class="mt-2 inline-flex items-center gap-1 text-xs font-medium text-yellow-800 underline hover:no-underline">
+                        {% icon "arquivo_linha" css_class="h-3 w-3" %}
+                        Ir para Faturamento
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    {# Ações de próximo passo #}
+    <div class="space-y-2">
+        {% with status=contract.status %}
+            {% if status == "engineering" %}
+                <form hx-post="{% url 'sales:contract-transition' contract.pk 'invoiced' %}"
+                      hx-target="#contract-status-area"
+                      hx-swap="outerHTML">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="w-full rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
+                        Emitir Fatura (Invoiced)
+                    </button>
+                </form>
+            {% elif status == "invoiced" and not contract.gate_blocked %}
+                <form hx-post="{% url 'sales:contract-transition' contract.pk 'ready_to_install' %}"
+                      hx-target="#contract-status-area"
+                      hx-swap="outerHTML">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="w-full rounded-lg bg-success px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition">
+                        Liberar para Instalação
+                    </button>
+                </form>
+            {% elif status == "installed" %}
+                <form hx-post="{% url 'sales:contract-transition' contract.pk 'om_active' %}"
+                      hx-target="#contract-status-area"
+                      hx-swap="outerHTML">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="w-full rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
+                        Ativar O&M
+                    </button>
+                </form>
+            {% elif status == "om_active" or status == "cancelled" %}
+                <p class="text-sm text-slate-muted text-center">Fluxo concluído.</p>
+            {% endif %}
+            {% if status in "engineering,invoiced,ready_to_install" %}
+                <form hx-post="{% url 'sales:contract-transition' contract.pk 'cancelled' %}"
+                      hx-target="#contract-status-area"
+                      hx-swap="outerHTML"
+                      hx-confirm="Tem certeza que deseja cancelar este contrato?">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="w-full rounded-lg border border-danger px-4 py-2 text-sm font-medium text-danger hover:bg-red-50 transition">
+                        Cancelar Contrato
+                    </button>
+                </form>
+            {% endif %}
+        {% endwith %}
+    </div>
+</div>

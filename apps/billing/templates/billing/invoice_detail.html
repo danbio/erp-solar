@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    {{ invoice.number }} — Faturamento
+{% endblock title %}
+{% block content %}
+    <div class="space-y-6">
+        <nav class="flex items-center gap-2 text-sm text-slate-muted">
+            <a href="{% url 'billing:invoice-list' %}" class="hover:text-solar-600">Faturamento</a>
+            <span>/</span>
+            <span class="text-slate-title">{{ invoice.number }}</span>
+        </nav>
+        <div class="flex items-start justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-title">{{ invoice.number }}</h1>
+                <p class="text-sm text-slate-text">{{ invoice.description }}</p>
+            </div>
+            <div class="flex items-center gap-3">
+                {% if invoice.is_entry %}
+                    <span class="inline-flex items-center gap-1 rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">
+                        {% icon "estrela_linha" css_class="h-3 w-3" %}
+                        Fatura de Entrada
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="grid gap-6 lg:grid-cols-3">
+            {# Dados #}
+            <div class="lg:col-span-2 space-y-6">
+                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
+                    <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                        <div>
+                            <dt class="text-xs text-slate-muted">Contrato</dt>
+                            <dd class="mt-1">
+                                <a href="{% url 'sales:contract-detail' invoice.contract.pk %}"
+                                   class="text-sm font-medium text-solar-600 hover:underline">
+                                    {{ invoice.contract.code }}
+                                </a>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Cliente</dt>
+                            <dd class="mt-1 text-sm text-slate-title">
+                                {{ invoice.contract.lead.name }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Valor</dt>
+                            <dd class="mt-1 text-lg font-semibold text-slate-title">
+                                R$ {{ invoice.value|floatformat:2 }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Vencimento</dt>
+                            <dd class="mt-1 text-sm text-slate-title">
+                                {{ invoice.due_date|date:"d/m/Y" }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Status</dt>
+                            <dd class="mt-1 text-sm font-medium {% if invoice.status == 'paid' %}text-success {% elif invoice.status == 'overdue' %}text-danger {% else %}text-slate-title{% endif %}">
+                                {{ invoice.get_status_display }}
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+                {# Lançamentos de pagamento #}
+                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-muted">Lançamentos</h2>
+                        {% if invoice.status != 'paid' and invoice.status != 'cancelled' %}
+                            <a href="{% url 'billing:payment-entry-create' %}?invoice={{ invoice.pk }}"
+                               class="inline-flex items-center gap-1 text-xs text-solar-600 hover:underline">
+                                {% icon "adicionar_linha" css_class="h-3 w-3" %}
+                                Registrar pagamento
+                            </a>
+                        {% endif %}
+                    </div>
+                    {% for entry in invoice.payment_entries.all %}
+                        <div id="payment-entry-{{ entry.pk }}"
+                             class="flex items-center justify-between rounded-lg border border-slate-border p-3 mb-2 {% if entry.confirmed %}bg-green-50{% endif %}">
+                            <div>
+                                <p class="text-sm font-medium text-slate-title">R$ {{ entry.amount|floatformat:2 }}</p>
+                                <p class="text-xs text-slate-muted">{{ entry.get_method_display }} — {{ entry.paid_at|date:"d/m/Y H:i" }}</p>
+                                {% if entry.transaction_id %}<p class="text-xs text-slate-muted">ID: {{ entry.transaction_id }}</p>{% endif %}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                {% if entry.confirmed %}
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
+                                        {% icon "confirmacao" css_class="h-3 w-3" %}
+                                        Confirmado
+                                    </span>
+                                {% else %}
+                                    <form hx-post="{% url 'billing:payment-entry-confirm' entry.pk %}"
+                                          hx-target="#payment-entry-{{ entry.pk }}"
+                                          hx-swap="outerHTML"
+                                          hx-confirm="Confirmar recebimento de R$ {{ entry.amount|floatformat:2 }}? Isto desbloqueará o gate financeiro do contrato.">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                                class="inline-flex items-center gap-1 rounded-lg bg-success px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 transition">
+                                            {% icon "confirmacao_linha" css_class="h-3 w-3" %}
+                                            Confirmar recebimento
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-sm text-slate-muted">Nenhum lançamento registrado.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            {# Sidebar #}
+            <div class="space-y-4">
+                {% if invoice.is_entry and invoice.contract.gate_blocked %}
+                    <div class="rounded-xl border border-warning bg-yellow-50 p-4 shadow-sm">
+                        <div class="flex items-start gap-2">
+                            {% icon "alerta" css_class="h-5 w-5 text-warning flex-shrink-0" %}
+                            <div>
+                                <p class="text-sm font-semibold text-yellow-800">Gate financeiro ativo</p>
+                                <p class="mt-1 text-xs text-yellow-700">
+                                    Confirme o recebimento desta entrada para liberar a instalação do contrato
+                                    <strong>{{ invoice.contract.code }}</strong>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+                <div class="rounded-xl border border-slate-border bg-white p-4 shadow-sm text-xs text-slate-muted space-y-1">
+                    <p>Criado em {{ invoice.created_at|date:"d/m/Y H:i" }}</p>
+                    <p>Atualizado em {{ invoice.updated_at|date:"d/m/Y H:i" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock content %}

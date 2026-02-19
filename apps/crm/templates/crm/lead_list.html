@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}CRM — Leads{% endblock %}
+{% block content %}
+    <div class="space-y-6">
+        {# Cabeçalho #}
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-title">Pipeline de Leads</h1>
+                <p class="mt-1 text-sm text-slate-text">Gerencie o funil de vendas do início ao fechamento.</p>
+            </div>
+            <a href="{% url 'crm:lead-create' %}"
+               class="inline-flex items-center gap-2 rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
+                {% icon "adicionar_linha" css_class="h-4 w-4" %}
+                Novo Lead
+            </a>
+        </div>
+        {# Contadores de status #}
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {% for status_value, status_label in status_choices %}
+                <a href="?status={{ status_value }}"
+                   class="rounded-xl border p-4 text-center transition hover:shadow-md {% if current_status == status_value %}border-solar-500 bg-solar-500/10{% else %}border-slate-border bg-white{% endif %}">
+                    <p class="text-2xl font-bold text-slate-title">{{ counts|default_if_none:0 }}</p>
+                    <p class="mt-1 text-xs text-slate-text">{{ status_label }}</p>
+                </a>
+            {% endfor %}
+            {% if current_status %}
+                <a href="?"
+                   class="rounded-xl border border-dashed border-slate-border p-4 text-center text-xs text-slate-muted hover:bg-slate-bg transition">
+                    Limpar filtro
+                </a>
+            {% endif %}
+        </div>
+        {# Busca #}
+        <form method="get" class="flex gap-2">
+            {% if current_status %}<input type="hidden" name="status" value="{{ current_status }}">{% endif %}
+            <div class="relative flex-1 max-w-sm">
+                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-muted">
+                    {% icon "pesquisar" css_class="h-4 w-4" %}
+                </span>
+                <input type="text"
+                       name="q"
+                       value="{{ request.GET.q }}"
+                       placeholder="Buscar por nome ou e-mail…"
+                       class="w-full rounded-lg border border-slate-border pl-9 pr-3 py-2 text-sm text-slate-text focus:border-solar-500 focus:ring-2 focus:ring-solar-500 focus:outline-none">
+            </div>
+            <button type="submit"
+                    class="rounded-lg bg-slate-bg border border-slate-border px-4 py-2 text-sm text-slate-text hover:bg-slate-light transition">
+                Buscar
+            </button>
+        </form>
+        {# Tabela #}
+        <div class="overflow-hidden rounded-xl border border-slate-border bg-white shadow-sm">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Nome / Empresa</th>
+                        <th class="hidden px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 md:table-cell">
+                            Contato
+                        </th>
+                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Status</th>
+                        <th class="hidden px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 lg:table-cell">
+                            Origem
+                        </th>
+                        <th class="hidden px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 lg:table-cell">
+                            kWp
+                        </th>
+                        <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="leads-table" class="divide-y divide-gray-200">
+                    {% for lead in leads %}
+                        {% include "crm/partials/_lead_row.html" %}
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-4 py-12 text-center text-sm text-slate-muted">
+                                Nenhum lead encontrado.
+                                <a href="{% url 'crm:lead-create' %}"
+                                   class="text-solar-600 hover:underline">Cadastrar o primeiro</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {# Paginação #}
+        {% if is_paginated %}
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-slate-text">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</p>
+                <div class="flex gap-2">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}"
+                           class="rounded-lg border border-slate-border px-3 py-1.5 text-sm text-slate-text hover:bg-slate-bg transition">
+                            Anterior
+                        </a>
+                    {% endif %}
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}"
+                           class="rounded-lg border border-slate-border px-3 py-1.5 text-sm text-slate-text hover:bg-slate-bg transition">
+                            Próxima
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

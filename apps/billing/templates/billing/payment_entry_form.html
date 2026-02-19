@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}Registrar Pagamento — Faturamento{% endblock %}
+{% block content %}
+    <div class="mx-auto max-w-2xl space-y-6">
+        <nav class="flex items-center gap-2 text-sm text-slate-muted">
+            <a href="{% url 'billing:invoice-list' %}" class="hover:text-solar-600">Faturamento</a>
+            <span>/</span>
+            <span class="text-slate-title">Registrar Pagamento</span>
+        </nav>
+        <h1 class="text-2xl font-bold text-slate-title">Registrar Pagamento de Entrada</h1>
+        <div class="rounded-xl border border-warning bg-yellow-50 p-4">
+            <div class="flex items-start gap-2">
+                {% icon "alerta" css_class="h-5 w-5 text-warning flex-shrink-0 mt-0.5" %}
+                <p class="text-sm text-yellow-800">
+                    Registre o lançamento e depois <strong>confirme o recebimento</strong> na tela da fatura.
+                    Apenas após a confirmação o gate financeiro será desbloqueado.
+                </p>
+            </div>
+        </div>
+        <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
+            <form method="post" class="space-y-5">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div>
+                        <label for="{{ field.id_for_label }}"
+                               class="block text-sm font-medium text-slate-title mb-1">
+                            {{ field.label }}
+                            {% if field.field.required %}<span class="text-danger ml-0.5">*</span>{% endif %}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                    </div>
+                {% endfor %}
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <a href="{% url 'billing:invoice-list' %}"
+                       class="rounded-lg border border-slate-border px-4 py-2 text-sm text-slate-text hover:bg-slate-bg transition">
+                        Cancelar
+                    </a>
+                    <button type="submit"
+                            class="inline-flex items-center gap-2 rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
+                        {% icon "confirmacao_linha" css_class="h-4 w-4" %}
+                        Registrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

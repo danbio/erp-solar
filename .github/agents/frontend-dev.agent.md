@@ -40,11 +40,11 @@ Antes de qualquer trabalho, leia:
 SVGs em `static/fonts/icons/` — **sempre via template tag**, nunca `<img>` ou emoji:
 
 ```html
-{% load icons %}
-{% icon "editar" %}                                           {# h-5 w-5, herda cor do pai #}
-{% icon "confirmacao" css_class="h-6 w-6 text-success" %}   {# filled + cor semântica #}
-{% icon "excluir_linha" css_class="h-4 w-4 text-danger" %}  {# outline + danger #}
-{% icon "pesquisar" css_class="h-5 w-5" aria_label="Pesquisar" %} {# acessível #}
+{% load icons %} {% icon "editar" %} {# h-5 w-5, herda cor do pai #} {% icon
+"confirmacao" css_class="h-6 w-6 text-success" %} {# filled + cor semântica #}
+{% icon "excluir_linha" css_class="h-4 w-4 text-danger" %} {# outline + danger
+#} {% icon "pesquisar" css_class="h-5 w-5" aria_label="Pesquisar" %} {#
+acessível #}
 ```
 
 Variantes: sem sufixo = filled, `_linha` = outline (preferir para ações secundárias).

@@ -86,9 +86,9 @@ O projeto usa SVGs da Intelbras em `static/fonts/icons/`. Renderizar sempre via 
 {% icon "editar" %}
 
 <!-- Tamanho e cor customizados -->
-{% icon "confirmacao" css_class="h-6 w-6 text-success" %}
-{% icon "alerta" css_class="h-5 w-5 text-warning" %}
-{% icon "excluir_linha" css_class="h-4 w-4 text-danger" %}
+{% icon "confirmacao" css_class="h-6 w-6 text-success" %} {% icon "alerta"
+css_class="h-5 w-5 text-warning" %} {% icon "excluir_linha" css_class="h-4 w-4
+text-danger" %}
 
 <!-- Com acessibilidade (botões de ícone sem texto visível) -->
 {% icon "pesquisar" css_class="h-5 w-5" aria_label="Pesquisar" %}
@@ -102,13 +102,13 @@ O projeto usa SVGs da Intelbras em `static/fonts/icons/`. Renderizar sempre via 
 
 ### Catálogo disponível
 
-| Categoria | Ícones |
-|---|---|
-| **Ações** | `editar`, `excluir`, `excluir_linha`, `gravar`, `download`, `upload`, `exportar`, `copiar_lista`, `atualizar`, `reiniciar`, `fechar_sair`, `expandir`, `play` |
-| **Navegação** | `home_inicio`, `home_linha`, `seta_frente`, `seta_frente_linha`, `seta_volta`, `seta_volta_linha`, `menu`, `menu_linha`, `menu_tres_pontos` |
-| **Feedback** | `ajuda`, `ajuda_linha`, `alerta`, `alerta_linha`, `confirmacao`, `confirmacao_linha`, `erro`, `erro_linha`, `notificacao`, `notificacao_linha` |
-| **Auth** | `user`, `nome_usuario_perfil_linha`, `senha`, `senha_linha`, `bloqueio`, `cadeado_aberto`, `cadeado_aberto_linha`, `logout`, `logout_linhas` |
-| **Dados** | `dashboard`, `grafico`, `grafico_linha`, `lista_linha`, `arquivo`, `calendario`, `pesquisar`, `favoritos`, `favoritos_linha`, `tempo` |
-| **Comunicação** | `chamada`, `chamada_linha`, `email`, `email_linha`, `voz`, `voz_linha`, `som`, `som_linha`, `mudo`, `mudo_linha` |
-| **Rede** | `rede_global`, `rede_linha`, `roteador`, `roteador_linha`, `wi-fi`, `wifi_linha`, `sinal`, `sinal_linha`, `nuvem`, `wan_lan` |
-| **UI** | `configuracao`, `configuracao_linha`, `ferramenta`, `ferramenta_linha`, `pesquisar`, `visualizar`, `visualizar_linha`, `nao_visualizar`, `zoom_in`, `zoom_out` |
+| Categoria       | Ícones                                                                                                                                                         |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ações**       | `editar`, `excluir`, `excluir_linha`, `gravar`, `download`, `upload`, `exportar`, `copiar_lista`, `atualizar`, `reiniciar`, `fechar_sair`, `expandir`, `play`  |
+| **Navegação**   | `home_inicio`, `home_linha`, `seta_frente`, `seta_frente_linha`, `seta_volta`, `seta_volta_linha`, `menu`, `menu_linha`, `menu_tres_pontos`                    |
+| **Feedback**    | `ajuda`, `ajuda_linha`, `alerta`, `alerta_linha`, `confirmacao`, `confirmacao_linha`, `erro`, `erro_linha`, `notificacao`, `notificacao_linha`                 |
+| **Auth**        | `user`, `nome_usuario_perfil_linha`, `senha`, `senha_linha`, `bloqueio`, `cadeado_aberto`, `cadeado_aberto_linha`, `logout`, `logout_linhas`                   |
+| **Dados**       | `dashboard`, `grafico`, `grafico_linha`, `lista_linha`, `arquivo`, `calendario`, `pesquisar`, `favoritos`, `favoritos_linha`, `tempo`                          |
+| **Comunicação** | `chamada`, `chamada_linha`, `email`, `email_linha`, `voz`, `voz_linha`, `som`, `som_linha`, `mudo`, `mudo_linha`                                               |
+| **Rede**        | `rede_global`, `rede_linha`, `roteador`, `roteador_linha`, `wi-fi`, `wifi_linha`, `sinal`, `sinal_linha`, `nuvem`, `wan_lan`                                   |
+| **UI**          | `configuracao`, `configuracao_linha`, `ferramenta`, `ferramenta_linha`, `pesquisar`, `visualizar`, `visualizar_linha`, `nao_visualizar`, `zoom_in`, `zoom_out` |

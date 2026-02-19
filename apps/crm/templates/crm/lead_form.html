@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    {% if form.instance.pk %}
+        Editar
+    {% else %}
+        Novo
+    {% endif %}
+    Lead — CRM
+{% endblock %}
+{% block content %}
+    <div class="mx-auto max-w-2xl space-y-6">
+        <nav class="flex items-center gap-2 text-sm text-slate-muted">
+            <a href="{% url 'crm:lead-list' %}" class="hover:text-solar-600">CRM</a>
+            <span>/</span>
+            {% if form.instance.pk %}
+                <a href="{% url 'crm:lead-detail' form.instance.pk %}"
+                   class="hover:text-solar-600">{{ form.instance.name }}</a>
+                <span>/</span>
+                <span class="text-slate-title">Editar</span>
+            {% else %}
+                <span class="text-slate-title">Novo Lead</span>
+            {% endif %}
+        </nav>
+        <h1 class="text-2xl font-bold text-slate-title">
+            {% if form.instance.pk %}
+                Editar Lead
+            {% else %}
+                Novo Lead
+            {% endif %}
+        </h1>
+        <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
+            <form method="post" class="space-y-5">
+                {% csrf_token %}
+                <div class="grid gap-5 sm:grid-cols-2">
+                    {% for field in form %}
+                        <div {% if field.name == "notes" %}class="sm:col-span-2"{% endif %}>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title mb-1">
+                                {{ field.label }}
+                                {% if field.field.required %}<span class="text-danger ml-0.5">*</span>{% endif %}
+                            </label>
+                            {{ field }}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <a href="{% if form.instance.pk %}{% url 'crm:lead-detail' form.instance.pk %}{% else %}{% url 'crm:lead-list' %}{% endif %}"
+                       class="rounded-lg border border-slate-border px-4 py-2 text-sm text-slate-text hover:bg-slate-bg transition">
+                        Cancelar
+                    </a>
+                    <button type="submit"
+                            class="inline-flex items-center gap-2 rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
+                        {% icon "confirmacao_linha" css_class="h-4 w-4" %}
+                        Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

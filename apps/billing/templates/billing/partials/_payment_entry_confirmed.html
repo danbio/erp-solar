@@ -1,0 +1,18 @@
+{% load icons %}
+{# Partial HTMX: exibida após confirmação bem-sucedida de pagamento #}
+<div id="payment-entry-{{ entry.pk }}"
+     class="rounded-lg border border-success bg-green-50 p-4"
+     role="status">
+    <div class="flex items-center gap-2">
+        {% icon "confirmacao" css_class="h-5 w-5 text-success" %}
+        <p class="text-sm font-medium text-green-800">
+            Pagamento confirmado! O gate financeiro do contrato
+            <strong>{{ entry.invoice.contract.code }}</strong> foi desbloqueado.
+        </p>
+    </div>
+    <p class="mt-1 ml-7 text-xs text-green-700">
+        Agora é possível avançar para "Pronto p/ Instalação" no módulo de Vendas.
+        <a href="{% url 'sales:contract-detail' entry.invoice.contract.pk %}"
+           class="font-medium underline hover:no-underline">Ver contrato →</a>
+    </p>
+</div>

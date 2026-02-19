@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}{{ work_order.code }} — Instalação{% endblock %}
+{% block content %}
+    <div class="space-y-6">
+        <nav class="flex items-center gap-2 text-sm text-slate-muted">
+            <a href="{% url 'installation:work-order-list' %}"
+               class="hover:text-solar-600">Instalação</a>
+            <span>/</span>
+            <span class="text-slate-title">{{ work_order.code }}</span>
+        </nav>
+        <div class="flex items-start justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-title">{{ work_order.code }}</h1>
+                <p class="text-sm text-slate-text">
+                    Contrato:
+                    <a href="{% url 'sales:contract-detail' work_order.contract.pk %}"
+                       class="text-solar-600 hover:underline">{{ work_order.contract.code }}</a>
+                    — {{ work_order.contract.lead.name }}
+                </p>
+            </div>
+        </div>
+        <div class="grid gap-6 lg:grid-cols-3">
+            <div class="lg:col-span-2 space-y-6">
+                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Detalhes</h2>
+                    <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                        <div>
+                            <dt class="text-xs text-slate-muted">Potência</dt>
+                            <dd class="mt-1 text-sm text-slate-title">
+                                {{ work_order.contract.kwp }} kWp
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Agendado</dt>
+                            <dd class="mt-1 text-sm text-slate-title">
+                                {{ work_order.scheduled_date|date:"d/m/Y" }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Responsável</dt>
+                            <dd class="mt-1 text-sm text-slate-title">
+                                {{ work_order.assigned_to.get_full_name|default:"—" }}
+                            </dd>
+                        </div>
+                        {% if work_order.started_at %}
+                            <div>
+                                <dt class="text-xs text-slate-muted">Início</dt>
+                                <dd class="mt-1 text-sm text-slate-title">
+                                    {{ work_order.started_at|date:"d/m/Y H:i" }}
+                                </dd>
+                            </div>
+                        {% endif %}
+                        {% if work_order.completed_at %}
+                            <div>
+                                <dt class="text-xs text-slate-muted">Conclusão</dt>
+                                <dd class="mt-1 text-sm text-success font-medium">
+                                    {{ work_order.completed_at|date:"d/m/Y H:i" }}
+                                </dd>
+                            </div>
+                        {% endif %}
+                    </dl>
+                    {% if work_order.notes %}
+                        <div class="mt-4 border-t border-slate-border pt-4">
+                            <p class="text-xs text-slate-muted">Observações técnicas</p>
+                            <p class="mt-1 text-sm text-slate-text whitespace-pre-line">{{ work_order.notes }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="space-y-4">
+                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Status e Ações</h2>
+                    {% include "installation/partials/_work_order_status.html" %}
+                </div>
+                <div class="rounded-xl border border-slate-border bg-white p-4 shadow-sm text-xs text-slate-muted space-y-1">
+                    <p>Criado em {{ work_order.created_at|date:"d/m/Y H:i" }}</p>
+                    {% if work_order.created_by %}
+                        <p>Por {{ work_order.created_by.get_full_name|default:work_order.created_by.username }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

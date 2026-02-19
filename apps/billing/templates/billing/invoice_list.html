@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}Faturamento — Faturas{% endblock %}
+{% block content %}
+    <div class="space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-title">Faturamento</h1>
+                <p class="mt-1 text-sm text-slate-text">Gerencie faturas e lançamentos de entrada.</p>
+            </div>
+            <div class="flex gap-2">
+                <a href="{% url 'billing:payment-entry-create' %}"
+                   class="inline-flex items-center gap-2 rounded-lg border border-slate-border px-4 py-2 text-sm text-slate-text hover:bg-slate-bg transition">
+                    {% icon "adicionar_linha" css_class="h-4 w-4" %}
+                    Registrar Pagamento
+                </a>
+                <a href="{% url 'billing:invoice-create' %}"
+                   class="inline-flex items-center gap-2 rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
+                    {% icon "adicionar_linha" css_class="h-4 w-4" %}
+                    Nova Fatura
+                </a>
+            </div>
+        </div>
+        {# Alerta: entradas pendentes de confirmação #}
+        {% if pending_entries %}
+            <div class="flex items-center gap-3 rounded-xl border border-warning bg-yellow-50 p-4">
+                {% icon "alerta" css_class="h-5 w-5 text-warning flex-shrink-0" %}
+                <p class="text-sm text-yellow-800">
+                    <strong>{{ pending_entries }} pagamento{{ pending_entries|pluralize }}</strong>
+                    de entrada aguardando confirmação. Confirme para desbloquear a instalação.
+                </p>
+            </div>
+        {% endif %}
+        {# Filtros #}
+        <div class="flex flex-wrap gap-2">
+            <a href="?"
+               class="rounded-full px-3 py-1 text-sm transition {% if not current_status %}bg-solar-500 text-white{% else %}bg-white border border-slate-border text-slate-text hover:bg-slate-bg{% endif %}">
+                Todas
+            </a>
+            {% for sv, sl in status_choices %}
+                <a href="?status={{ sv }}"
+                   class="rounded-full px-3 py-1 text-sm transition {% if current_status == sv %}bg-solar-500 text-white{% else %}bg-white border border-slate-border text-slate-text hover:bg-slate-bg{% endif %}">
+                    {{ sl }}
+                </a>
+            {% endfor %}
+        </div>
+        {# Tabela #}
+        <div class="overflow-hidden rounded-xl border border-slate-border bg-white shadow-sm">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Fatura / Contrato</th>
+                        <th class="hidden px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 md:table-cell">
+                            Valor
+                        </th>
+                        <th class="hidden px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 md:table-cell">
+                            Vencimento
+                        </th>
+                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Status</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Tipo</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">Ações</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for invoice in invoices %}
+                        <tr class="hover:bg-gray-50 {% if invoice.is_entry and invoice.status != 'paid' %}bg-yellow-50/40{% endif %}">
+                            <td class="px-4 py-3">
+                                <a href="{% url 'billing:invoice-detail' invoice.pk %}"
+                                   class="font-medium text-slate-title hover:text-solar-600">{{ invoice.number }}</a>
+                                <p class="text-xs text-slate-muted">{{ invoice.contract.code }} — {{ invoice.contract.lead.name }}</p>
+                            </td>
+                            <td class="hidden px-4 py-3 text-sm text-slate-text md:table-cell">R$ {{ invoice.value|floatformat:2 }}</td>
+                            <td class="hidden px-4 py-3 text-sm text-slate-text md:table-cell">{{ invoice.due_date|date:"d/m/Y" }}</td>
+                            <td class="px-4 py-3">
+                                {% if invoice.status == "paid" %}
+                                    <span class="inline-flex rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Paga</span>
+                                {% elif invoice.status == "overdue" %}
+                                    <span class="inline-flex rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">Vencida</span>
+                                {% elif invoice.status == "sent" %}
+                                    <span class="inline-flex rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">Enviada</span>
+                                {% elif invoice.status == "cancelled" %}
+                                    <span class="inline-flex rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">Cancelada</span>
+                                {% else %}
+                                    <span class="inline-flex rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">Rascunho</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3">
+                                {% if invoice.is_entry %}
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">
+                                        {% icon "estrela_linha" css_class="h-3 w-3" %}
+                                        Entrada
+                                    </span>
+                                {% else %}
+                                    <span class="text-xs text-slate-muted">Normal</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3 text-right">
+                                <a href="{% url 'billing:invoice-detail' invoice.pk %}"
+                                   class="text-slate-muted hover:text-solar-600 transition">
+                                    {% icon "visualizar_linha" css_class="h-4 w-4" %}
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-4 py-12 text-center text-sm text-slate-muted">Nenhuma fatura encontrada.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

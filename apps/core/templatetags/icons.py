@@ -40,7 +40,9 @@ def icon(name: str, css_class: str = "h-5 w-5", aria_label: str = "") -> str:
     try:
         content = svg_path.read_text(encoding="utf-8")
     except FileNotFoundError:
-        return mark_safe(f'<!-- icon "{name}" não encontrado em static/fonts/icons/ -->')
+        return mark_safe(
+            f'<!-- icon "{name}" não encontrado em static/fonts/icons/ -->'
+        )
 
     aria_attrs = (
         f' aria-label="{aria_label}" role="img"'
