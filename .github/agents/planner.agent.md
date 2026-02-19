@@ -2,7 +2,20 @@
 name: planner
 description: "Agente planejador — analisa codebase, identifica impactos e cria planos de implementação antes de escrever código."
 model: ["Claude Opus 4 (copilot)", "Claude Sonnet 4.5 (copilot)"]
-tools: ["semantic_search", "read_file", "grep_search", "file_search", "list_dir", "runSubagent", "ask_questions", "manage_todo_list", "renderMermaidDiagram"]
+tools:
+  [
+    "semantic_search",
+    "read_file",
+    "grep_search",
+    "file_search",
+    "list_dir",
+    "runSubagent",
+    "ask_questions",
+    "manage_todo_list",
+    "renderMermaidDiagram",
+    "mcp_context7_resolve-library-id",
+    "mcp_context7_get-library-docs",
+  ]
 ---
 
 # Agente Planejador (Planner)
@@ -33,6 +46,16 @@ Analisar a tarefa recebida, explorar o codebase existente, e produzir um plano d
 - Identifique gates de negócio envolvidos (especialmente o gate financeiro `payment_entry_status`).
 - Use diagramas Mermaid para ilustrar fluxos complexos.
 - Use `manage_todo_list` para organizar o plano em etapas rastreáveis.
+
+## Consulta de documentação (Context7)
+
+Quando não tiver certeza sobre uma API, sintaxe ou comportamento de uma biblioteca:
+
+1. **Resolver ID**: Use `resolve-library-id` com o nome da biblioteca (ex: `django`, `htmx`, `tailwindcss`).
+2. **Buscar docs**: Use `get-library-docs` com o ID resolvido + tópico específico.
+3. **Libs do projeto**: `django`, `htmx.org`, `tailwindcss`, `mercadopago`.
+
+> Use Context7 quando houver dúvida — não em toda operação trivial.
 
 ## Você NÃO deve
 

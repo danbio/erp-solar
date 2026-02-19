@@ -168,55 +168,97 @@ Incluir no `base.html`:
 
 ---
 
+## MCPs (Model Context Protocol) — Ferramentas externas
+
+### Context7 — Documentação live
+
+Busca documentação atualizada de bibliotecas em tempo real. Configurado em `.vscode/mcp.json`.
+
+**Quando usar**: quando houver dúvida sobre API, sintaxe ou comportamento.  
+**Quando NÃO usar**: operações triviais onde o agente já tem confiança.
+
+**Workflow**:
+1. Resolver ID da lib: `resolve-library-id` com nome (ex: `django`, `htmx.org`, `tailwindcss`)
+2. Buscar docs: `get-library-docs` com o ID + tópico específico
+
+**Libs prioritárias do projeto**:
+- `django` — ORM, Forms, Views, Auth, Middleware
+- `htmx.org` — atributos, eventos, extensões
+- `tailwindcss` — classes, @theme, @utility (especialmente v4 CSS-first)
+- `mercadopago` — SDK de pagamentos, webhooks
+
+### Playwright — Validação visual no browser
+
+Controla um browser real para validar renderização, HTMX e UX. Configurado em `.vscode/mcp.json`.
+
+**Quando usar**: após implementar/alterar templates, views ou frontend.  
+**Quando NÃO usar**: tarefas puramente backend (models, services, migrations).
+
+**Workflow**:
+1. Garantir que `python manage.py runserver` está rodando (background)
+2. Navegar para a URL da feature (`browser_navigate`)
+3. Capturar snapshot acessível (`browser_snapshot`) — preferir sobre screenshot
+4. Validar: elementos presentes, paleta `solar-*`, responsividade, HTMX
+5. Se necessário, interagir (click, type) para testar fluxos dinâmicos
+6. Corrigir problemas encontrados antes de finalizar
+
+**Agentes com acesso**:
+- `implementer`, `django-dev`, `frontend-dev` — acesso completo (navegar, clicar, digitar, screenshot)
+- `reviewer` — acesso read-only (apenas navegar e snapshot)
+- `planner`, `security-auditor` — sem acesso (não precisam de browser)
+
+---
+
 ## Ficheiros de contexto
 
 Documentação de referência que agentes devem consultar:
 
-| Ficheiro | Propósito |
-|---|---|
+| Ficheiro                                   | Propósito                                                    |
+| ------------------------------------------ | ------------------------------------------------------------ |
 | [ARCHITECTURE.md](.github/ARCHITECTURE.md) | Arquitetura técnica, convenções de código, estrutura de apps |
-| [PRODUCT.md](.github/PRODUCT.md) | Regras de negócio, glossário, personas, gates |
-| [project-plan.md](.github/project-plan.md) | Plano completo do ERP Solar |
+| [PRODUCT.md](.github/PRODUCT.md)           | Regras de negócio, glossário, personas, gates                |
+| [project-plan.md](.github/project-plan.md) | Plano completo do ERP Solar                                  |
 
 ### Instructions (aplicadas automaticamente por tipo de arquivo)
 
-| Arquivo | `applyTo` |
-|---|---|
-| `python-models.instructions.md` | `**/models.py` |
-| `python-views.instructions.md` | `**/views.py` |
+| Arquivo                            | `applyTo`                |
+| ---------------------------------- | ------------------------ |
+| `python-models.instructions.md`    | `**/models.py`           |
+| `python-views.instructions.md`     | `**/views.py`            |
 | `django-templates.instructions.md` | `**/templates/**/*.html` |
-| `python-tests.instructions.md` | `**/test*.py` |
-| `tailwind-css.instructions.md` | `static/css/**` |
-| `migrations.instructions.md` | `**/migrations/**` |
+| `python-tests.instructions.md`     | `**/test*.py`            |
+| `tailwind-css.instructions.md`     | `static/css/**`          |
+| `migrations.instructions.md`       | `**/migrations/**`       |
 
 ### Agentes especializados
 
-| Agente | Missão |
-|---|---|
-| `planner` | Analisa codebase e cria planos (read-only) |
-| `implementer` | Executa planos, cria código, valida |
-| `reviewer` | Revisa código contra regras do projeto (read-only) |
-| `django-dev` | Dev full-stack Django + HTMX + Tailwind |
-| `frontend-dev` | Especialista Tailwind CSS 4 + HTMX 2.x |
-| `security-auditor` | Auditoria de segurança e LGPD (read-only) |
+| Agente             | Missão                                             |
+| ------------------ | -------------------------------------------------- |
+| `planner`          | Analisa codebase e cria planos (read-only)         |
+| `implementer`      | Executa planos, cria código, valida                |
+| `reviewer`         | Revisa código contra regras do projeto (read-only) |
+| `django-dev`       | Dev full-stack Django + HTMX + Tailwind            |
+| `frontend-dev`     | Especialista Tailwind CSS 4 + HTMX 2.x             |
+| `security-auditor` | Auditoria de segurança e LGPD (read-only)          |
 
 ### Skills (receitas reutilizáveis)
 
-| Skill | O que faz |
-|---|---|
+| Skill                 | O que faz                               |
+| --------------------- | --------------------------------------- |
 | `django-app-scaffold` | Cria app Django completa com convenções |
-| `htmx-partial` | Cria par view+partial HTMX |
-| `workflow-gate` | Implementa gate de transição de status |
-| `tailwind-component` | Cria componente visual reutilizável |
+| `htmx-partial`        | Cria par view+partial HTMX              |
+| `workflow-gate`       | Implementa gate de transição de status  |
+| `tailwind-component`  | Cria componente visual reutilizável     |
 
 ### Prompts (atalhos para tarefas comuns)
 
-| Prompt | Ação |
-|---|---|
-| `new-app` | Cria nova app Django completa |
-| `new-model` | Adiciona model a app existente |
-| `review-security` | Auditoria de segurança e LGPD |
-| `run-checks` | Roda todas as verificações de qualidade |
+| Prompt            | Ação                                    |
+| ----------------- | --------------------------------------- |
+| `new-app`         | Cria nova app Django completa           |
+| `new-model`       | Adiciona model a app existente          |
+| `review-security` | Auditoria de segurança e LGPD           |
+| `run-checks`      | Roda todas as verificações de qualidade |
+| `visual-check`    | Validação visual de página com Playwright |
 
 ---
 
@@ -224,11 +266,12 @@ Documentação de referência que agentes devem consultar:
 
 ### Fluxo recomendado
 
-1. **Planejamento**: Use `@planner` para analisar o que precisa ser feito.
+1. **Planejamento**: Use `@planner` para analisar o que precisa ser feito. Consulta Context7 para APIs.
 2. **Implementação**: Use `@django-dev` para features completas, ou `@implementer` para seguir um plano.
 3. **Frontend**: Use `@frontend-dev` para melhorar templates, UX e componentes visuais.
-4. **Revisão**: Use `@reviewer` para validar código contra as regras.
-5. **Segurança**: Use `@security-auditor` antes de deploys ou quando tratar dados pessoais.
+4. **Validação visual**: Após alterar frontend, use Playwright (`browser_snapshot`) para verificar renderização.
+5. **Revisão**: Use `@reviewer` para validar código contra as regras.
+6. **Segurança**: Use `@security-auditor` antes de deploys ou quando tratar dados pessoais.
 
 ### Atalhos com prompts
 
@@ -236,6 +279,7 @@ Documentação de referência que agentes devem consultar:
 - Novo model? → `/new-model`
 - Verificação geral? → `/run-checks`
 - Auditoria de segurança? → `/review-security`
+- Validação visual? → `/visual-check`
 
 ---
 
