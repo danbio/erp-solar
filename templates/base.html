@@ -3,20 +3,25 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description"
+              content="ERP completo para empresas de energia solar, cobrindo operação de ponta a ponta: leads, vendas, engenharia, faturamento, instalação e pós-venda.">
+        <meta name="keywords"
+              content="ERP, energia solar, CRM, faturamento, instalação, pós-venda">
         <title>
-            {% block title %}ERP Solar{% endblock %}
+            {% block title %}
+                ERP Solar
+            {% endblock title %}
         </title>
         <!-- Tailwind CSS (compilado) -->
         {% load static %}
         <link rel="stylesheet" href="{% static 'css/output.css' %}">
-        {% block extra_css %}{% endblock %}
     </head>
     <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
           hx-boost="true"
           class="h-full bg-gray-50 text-gray-900 antialiased">
         {% block body %}
             <!-- ─── Navbar ────────────────────────────────────────────── -->
-            <nav class="bg-night-900 shadow-lg">
+            <nav class="bg-ocean-600 shadow-lg">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="flex h-16 items-center justify-between">
                         <!-- Logo / Nome -->
@@ -33,7 +38,7 @@
                                    class="text-sm font-medium text-gray-300 hover:text-white transition">Sair</a>
                             {% else %}
                                 <a href="{% url 'users:login' %}"
-                                   class="rounded-md bg-solar-500 px-4 py-2 text-sm font-semibold text-night-900 hover:bg-solar-600 transition">
+                               class="rounded-md bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
                                     Entrar
                                 </a>
                             {% endif %}
@@ -45,7 +50,7 @@
             {% if messages %}
                 <div class="mx-auto max-w-7xl px-4 pt-4">
                     {% for message in messages %}
-                        <div class="mb-2 rounded-md px-4 py-3 text-sm {% if message.tags == 'success' %}bg-green-100 text-green-800 {% elif message.tags == 'error' %}bg-red-100 text-red-800 {% elif message.tags == 'warning' %}bg-yellow-100 text-yellow-800 {% else %}bg-blue-100 text-blue-800{% endif %}">
+                        <div class="mb-2 rounded-md px-4 py-3 text-sm {% if message.tags == 'success' %}bg-success/10 text-success {% elif message.tags == 'error' %}bg-danger/10 text-danger {% elif message.tags == 'warning' %}bg-warning/10 text-warning {% else %}bg-info/10 text-info{% endif %}">
                             {{ message }}
                         </div>
                     {% endfor %}
@@ -53,17 +58,19 @@
             {% endif %}
             <!-- ─── Conteúdo principal ───────────────────────────────── -->
             <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-                {% block content %}{% endblock %}
+                {% block content %}
+                {% endblock content %}
             </main>
             <!-- ─── Footer ───────────────────────────────────────────── -->
-            <footer class="mt-auto border-t border-gray-200 bg-white">
-                <div class="mx-auto max-w-7xl px-4 py-6 text-center text-sm text-gray-500">
-                    &copy; {% now "Y" %} Optimus — ERP Solar. Todos os direitos reservados.
+            <footer class="mt-auto border-t border-slate-border bg-white">
+                <div class="mx-auto max-w-7xl px-4 py-6 text-center text-sm text-slate-text">
+                    © {% now "Y" %} Optimus — ERP Solar. Todos os direitos reservados.
                 </div>
             </footer>
         {% endblock body %}
         <!-- HTMX -->
         <script src="{% static 'js/htmx.min.js' %}"></script>
-        {% block extra_js %}{% endblock %}
+        {% block extra_js %}
+        {% endblock extra_js %}
     </body>
 </html>

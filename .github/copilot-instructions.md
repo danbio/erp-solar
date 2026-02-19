@@ -82,27 +82,23 @@ Estados recomendados:
 - Compilação: `./tailwindcss -i static/css/input.css -o static/css/output.css --watch --minify`.
 - Nunca editar `output.css` manualmente — é gerado automaticamente.
 
-### Arquivo `input.css` (CSS-first config)
+### Arquivo `input.css` (CSS-first config — single source of truth)
 
-```css
-@import "tailwindcss";
-@source "../../templates"; /* scan de classes nos templates Django */
+A paleta de cores do projeto está definida **exclusivamente** em `static/css/input.css` no bloco `@theme`.
 
-@theme {
-  --color-solar-500: #f59e0b; /* âmbar — cor primária da marca */
-  --color-solar-600: #d97706;
-  --color-solar-700: #b45309;
-  --color-night-900: #111827; /* fundo escuro para backoffice */
-  --color-success: #10b981;
-  --color-danger: #ef4444;
-  --color-warning: #f59e0b;
-  --font-sans: "Inter", sans-serif;
-}
-```
+> **Nunca hardcode valores hex nos templates ou documentação.**
+> Sempre consulte `static/css/input.css` para os tokens atuais.
+
+Tokens disponíveis (nomes das classes Tailwind):
+
+- **Primárias:** `solar-300` (claro), `solar-500` (principal), `solar-600` (hover), `solar-700` (pressed)
+- **Secundárias:** `ocean-500`, `ocean-600`, `ocean-700`
+- **Neutras:** `slate-title` (títulos), `slate-text` (corpo), `slate-border` (bordas), `slate-muted`, `slate-light`, `slate-bg`
+- **Semânticas:** `success`, `danger`, `danger-dark`, `info`, `info-dark`, `warning`, `warning-light`
 
 ### Regras de uso em templates
 
-- Usar utilities nativas do Tailwind (`bg-solar-500`, `text-night-900`, etc.).
+- Usar utilities nativas do Tailwind (`bg-solar-500`, `text-slate-title`, etc.).
 - Criar componentes reutilizáveis com `@utility` apenas se repetir 3+ vezes.
 - Dark mode com `@variant dark { ... }` quando necessário.
 - Responsividade com breakpoints padrão (`sm:`, `md:`, `lg:`, `xl:`).
@@ -217,8 +213,8 @@ Controla um browser real para validar renderização, HTMX e UX. Configurado em 
 
 Documentação de referência que agentes devem consultar:
 
-| Ficheiro                                   | Propósito                                                    |
-| ------------------------------------------ | ------------------------------------------------------------ |
+| Ficheiro                           | Propósito                                                    |
+| ---------------------------------- | ------------------------------------------------------------ |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Arquitetura técnica, convenções de código, estrutura de apps |
 | [PRODUCT.md](PRODUCT.md)           | Regras de negócio, glossário, personas, gates                |
 | [project-plan.md](project-plan.md) | Plano completo do ERP Solar                                  |

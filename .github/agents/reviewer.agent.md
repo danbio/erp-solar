@@ -46,7 +46,7 @@ Revisar código existente ou recém-gerado contra as regras e convenções do pr
 
 ### Frontend
 
-- [ ] Classes Tailwind da paleta do projeto (`solar-*`, `night-*`)?
+- [ ] Classes Tailwind da paleta do projeto (tokens definidos em `static/css/input.css`)?
 - [ ] Responsividade com breakpoints?
 - [ ] HTMX segue padrão de partials?
 

@@ -1,16 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Entrar — ERP Solar{% endblock %}
+{% block title %}
+    Entrar — ERP Solar
+{% endblock title %}
 {% block content %}
     <div class="flex min-h-[60vh] items-center justify-center">
-        <div class="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+        <div class="w-full max-w-md rounded-xl border border-slate-border bg-white p-8 shadow-sm">
             <div class="text-center mb-6">
-                <h1 class="text-2xl font-bold text-night-900">☀ ERP Solar</h1>
-                <p class="text-sm text-gray-500 mt-1">Faça login para continuar</p>
+                <h1 class="text-2xl font-bold text-slate-title">☀ ERP Solar</h1>
+                <p class="text-sm text-slate-text mt-1">Faça login para continuar</p>
             </div>
             <form method="post" class="space-y-4">
                 {% csrf_token %}
                 {% if form.errors %}
-                    <div class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">Usuário ou senha inválidos. Tente novamente.</div>
+                    <div class="rounded-md bg-danger/10 px-4 py-3 text-sm text-danger">Usuário ou senha inválidos. Tente novamente.</div>
                 {% endif %}
                 <div>
                     <label for="id_username"
@@ -34,10 +36,10 @@
                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-solar-500 focus:outline-none focus:ring-1 focus:ring-solar-500">
                 </div>
                 <button type="submit"
-                        class="w-full rounded-lg bg-solar-500 px-4 py-2.5 text-sm font-semibold text-night-900 hover:bg-solar-600 focus:outline-none focus:ring-2 focus:ring-solar-500 focus:ring-offset-2 transition">
+                        class="w-full rounded-lg bg-solar-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-solar-600 focus:outline-none focus:ring-2 focus:ring-solar-500 focus:ring-offset-2 transition">
                     Entrar
                 </button>
             </form>
         </div>
     </div>
-{% endblock %}
+{% endblock content %}

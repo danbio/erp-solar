@@ -45,7 +45,7 @@ Criar `@utility` **apenas** quando um padrão se repete 3+ vezes nos templates:
 ```css
 @utility btn-primary {
   @apply rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold
-           text-night-900 hover:bg-solar-600 transition;
+           text-white hover:bg-solar-600 transition;
 }
 ```
 

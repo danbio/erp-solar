@@ -24,7 +24,7 @@ Receber um plano de implementação (do agente `planner` ou do usuário) e execu
 - Leia `.github/copilot-instructions.md` e `.github/ARCHITECTURE.md` antes de implementar.
 - Models **devem** herdar de `AuditModelMixin` (de `apps.core.models`).
 - Views **devem** ser CBV com `LoginRequiredMixin`.
-- Templates **devem** usar classes Tailwind (paleta `solar-*`, `night-*`).
+- Templates **devem** usar classes Tailwind da paleta definida em `static/css/input.css`.
 - Partials HTMX em `templates/<app>/partials/`.
 - URLs com namespace (`app_name`).
 - Forms para validação server-side.

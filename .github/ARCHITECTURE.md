@@ -118,7 +118,7 @@ apps/<app_name>/
 - Templates globais em `templates/` (base.html, includes, erros 404/500)
 - Templates de app em `apps/<app>/templates/<app>/`
 - Partials HTMX em `partials/` dentro do diretório do app
-- Classes Tailwind diretamente nos templates (paleta `solar-*`, `night-*`)
+- Classes Tailwind diretamente nos templates (paleta definida em `static/css/input.css`)
 - `{% csrf_token %}` obrigatório em todo `<form>`
 
 ### Forms

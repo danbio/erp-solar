@@ -27,14 +27,12 @@ Antes de qualquer trabalho, leia:
 - **Sem Node.js, sem npm, sem `tailwind.config.js`**.
 - Configuração CSS-first via `@theme` em `static/css/input.css`.
 - Compilação: `.\tailwindcss.exe -i static/css/input.css -o static/css/output.css --minify`.
-- Paleta do projeto:
-  - `solar-500` (#f59e0b) — cor primária (âmbar)
-  - `solar-600` (#d97706) — hover/ativa
-  - `solar-700` (#b45309) — escuro
-  - `night-900` (#111827) — fundo escuro backoffice
-  - `success` (#10b981) — ações positivas
-  - `danger` (#ef4444) — ações destrutivas/erros
-  - `warning` (#f59e0b) — alertas
+- **Paleta:** definida em `static/css/input.css` (bloco `@theme`). Sempre leia esse arquivo para tokens atuais.
+  - Primárias: `solar-300`, `solar-500` (principal), `solar-600` (hover), `solar-700` (pressed)
+  - Secundárias: `ocean-500`, `ocean-600`, `ocean-700`
+  - Neutras: `slate-title`, `slate-text`, `slate-border`, `slate-muted`, `slate-light`, `slate-bg`
+  - Semânticas: `success`, `danger`, `info`, `warning`
+- Nunca hardcode valores hex — use apenas nomes de token.
 - Fonte: Inter (sans-serif)
 
 ### HTMX 2.x
@@ -54,11 +52,11 @@ block content %}
 <div class="space-y-6">
   <!-- Cabeçalho da página -->
   <div class="flex items-center justify-between">
-    <h1 class="text-2xl font-bold text-night-900">Título</h1>
+    <h1 class="text-2xl font-bold text-slate-title">Título</h1>
     <a
       href="..."
       class="rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold
-                              text-night-900 hover:bg-solar-600 transition"
+                              text-white hover:bg-solar-600 transition"
     >
       + Nova Entidade
     </a>
@@ -95,7 +93,7 @@ block content %}
 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
   <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
     <p class="text-sm font-medium text-gray-500">Label</p>
-    <p class="mt-1 text-3xl font-bold text-night-900">{{ valor }}</p>
+    <p class="mt-1 text-3xl font-bold text-slate-title">{{ valor }}</p>
   </div>
 </div>
 ```
@@ -152,7 +150,7 @@ block content %}
   <button
     type="submit"
     class="rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold
-                   text-night-900 hover:bg-solar-600 transition"
+                   text-white hover:bg-solar-600 transition"
   >
     Salvar
   </button>
@@ -251,7 +249,7 @@ Após criar ou alterar templates, valide no browser real:
 1. Garantir que `python manage.py runserver` está rodando (background).
 2. Navegar para a URL da página (`browser_navigate`).
 3. Capturar snapshot acessível (`browser_snapshot`).
-4. Validar: layout, paleta `solar-*`, responsividade, acessibilidade.
+4. Validar: layout, paleta do projeto (ver `static/css/input.css`), responsividade, acessibilidade.
 5. Testar interações HTMX: clicar botões, submeter forms, verificar swaps.
 6. Usar `browser_take_screenshot` se preciso comparar visualmente.
 7. Corrigir problemas e revalidar antes de finalizar.

@@ -107,7 +107,7 @@ hx-target="#modal-container" #}
     <div
       class="flex items-center justify-between border-b border-gray-200 pb-4"
     >
-      <h2 class="text-lg font-semibold text-night-900">{{ modal_title }}</h2>
+      <h2 class="text-lg font-semibold text-slate-title">{{ modal_title }}</h2>
       <button
         hx-get="about:blank"
         hx-target="#modal-overlay"
@@ -153,7 +153,7 @@ trend_up=True %} #}
 <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
   <p class="text-sm font-medium text-gray-500">{{ label }}</p>
   <div class="mt-2 flex items-baseline gap-2">
-    <p class="text-3xl font-bold text-night-900">{{ value }}</p>
+    <p class="text-3xl font-bold text-slate-title">{{ value }}</p>
     {% if trend %}
     <span
       class="text-sm font-medium {% if trend_up %}text-success{% else %}text-danger{% endif %}"
@@ -197,12 +197,12 @@ description="..." action_url="..." action_label="+ Novo Lead" %} #}
     />
     {% endif %}
   </svg>
-  <h3 class="mt-4 text-sm font-semibold text-night-900">{{ title }}</h3>
+  <h3 class="mt-4 text-sm font-semibold text-slate-title">{{ title }}</h3>
   <p class="mt-1 text-sm text-gray-500">{{ description }}</p>
   {% if action_url %}
   <a
     href="{{ action_url }}"
-    class="mt-4 rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-night-900
+    class="mt-4 rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white
               hover:bg-solar-600 transition"
   >
     {{ action_label }}

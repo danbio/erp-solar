@@ -3,12 +3,34 @@
 @source "../../apps/**/templates";
 
 @theme {
-  --color-solar-500: #f59e0b;
-  --color-solar-600: #d97706;
-  --color-solar-700: #b45309;
-  --color-night-900: #111827;
-  --color-success: #10b981;
-  --color-danger: #ef4444;
-  --color-warning: #f59e0b;
+  /* ── Primárias (verde Intelbras) ─────────────────────── */
+  --color-solar-300: #87c984; /* light / hover claro */
+  --color-solar-500: #00a335; /* principal — ponto focal 10% */
+  --color-solar-600: #00863f; /* hover / ativa */
+  --color-solar-700: #00863f; /* pressed / escuro */
+
+  /* ── Secundárias (oceano) ────────────────────────────── */
+  --color-ocean-500: #50788a;
+  --color-ocean-600: #31586c;
+  --color-ocean-700: #6990a7;
+
+  /* ── Neutras (paleta Intelbras) ──────────────────────── */
+  --color-slate-title: #3e5055; /* títulos — 30% */
+  --color-slate-text: #8b979f; /* texto corpo — 30% */
+  --color-slate-border: #bbcad2; /* bordas e divisores */
+  --color-slate-muted: #d6dfe1; /* elementos discretos */
+  --color-slate-light: #e2e9ed; /* fundos sutis */
+  --color-slate-bg: #e8eeee; /* fundo alternativo */
+
+  /* ── Semânticas ──────────────────────────────────────── */
+  --color-success: #00a335; /* = solar-500 */
+  --color-danger: #d72736;
+  --color-danger-dark: #b91222;
+  --color-info: #27bdbe;
+  --color-info-dark: #00a195;
+  --color-warning: #d4a327;
+  --color-warning-light: #eab42a;
+
+  /* ── Tipografia ──────────────────────────────────────── */
   --font-sans: "Inter", sans-serif;
 }

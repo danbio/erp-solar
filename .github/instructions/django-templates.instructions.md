@@ -14,8 +14,11 @@ applyTo: "**/templates/**/*.html"
 ## Tailwind CSS 4
 
 - Usar utilities nativas do Tailwind diretamente nas classes HTML
-- Cores do projeto: `solar-500`, `solar-600`, `solar-700`, `night-900`
-- Cores semânticas: `success`, `danger`, `warning`
+- Cores do projeto: definidas em `static/css/input.css` (bloco `@theme`)
+- Tokens primários: `solar-300`, `solar-500`, `solar-600`, `solar-700`
+- Tokens neutros: `slate-title`, `slate-text`, `slate-border`, `slate-muted`
+- Tokens semânticos: `success`, `danger`, `info`, `warning`
+- Nunca hardcode hex — sempre consulte `input.css` para valores atuais
 - Responsividade com breakpoints: `sm:`, `md:`, `lg:`, `xl:`
 - Nunca usar `style=""` inline — sempre classes Tailwind
 
@@ -42,7 +45,7 @@ Botões primários:
 ```html
 <button
   class="rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold
-               text-night-900 hover:bg-solar-600 transition"
+               text-white hover:bg-solar-600 transition"
 ></button>
 ```
 
