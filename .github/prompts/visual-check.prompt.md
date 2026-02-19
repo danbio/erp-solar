@@ -20,16 +20,22 @@ python manage.py runserver
 2. **Snapshot** acessível da página (`browser_snapshot`)
 3. **Validar** contra os padrões visuais do projeto:
 
+### Referência de paleta
+
+> Consulte `static/css/input.css` (bloco `@theme`) para tokens atuais.
+> Nunca hardcode hex — usar sempre nomes de token (`solar-500`, `slate-title`, etc.).
+
 ### Checklist visual
 
-- [ ] Navbar presente com logo/brand `solar-500`?
+- [ ] Navbar presente com fundo `ocean-600` e itens brancos?
 - [ ] Estrutura de layout: header + content + footer?
-- [ ] Paleta correta: `solar-*` para ações primárias, `night-*` para texto?
+- [ ] Paleta correta: `solar-*` para ações primárias, `slate-title`/`slate-text` para texto?
 - [ ] Tabelas/cards com bordas `rounded-xl`, `shadow-sm`?
 - [ ] Badges de status com cores semânticas (green/gray/red/yellow)?
 - [ ] Formulários com labels, validação e botão de submit estilizado?
 - [ ] Responsividade: testar em viewport mobile (375px) e desktop (1280px)?
 - [ ] HTMX: interações dinâmicas funcionando (click, submit, swap)?
+- [ ] Ícones Intelbras renderizando (SVGs, não texto/emoji)?
 - [ ] Acessibilidade: labels em inputs, aria-labels em ícones, focus rings?
 - [ ] Flash messages visíveis e estilizadas?
 
