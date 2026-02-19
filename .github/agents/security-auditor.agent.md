@@ -1,18 +1,6 @@
 ---
 name: security-auditor
 description: "Auditor de segurança — revisa código para vulnerabilidades, conformidade LGPD e práticas de segurança. Modo read-only."
-model: ["Claude Opus 4 (copilot)", "Claude Sonnet 4.5 (copilot)"]
-tools:
-  [
-    "semantic_search",
-    "read_file",
-    "grep_search",
-    "file_search",
-    "list_dir",
-    "get_errors",
-    "manage_todo_list",
-    "renderMermaidDiagram",
-  ]
 ---
 
 # Agente Auditor de Segurança

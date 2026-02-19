@@ -1,6 +1,5 @@
 ---
 description: "Cria uma nova app Django completa com models, views, URLs, templates e testes."
-mode: agent
 ---
 
 # Nova App Django
@@ -10,13 +9,14 @@ Crie uma nova app Django chamada `${{app_name}}` no diretório `apps/`.
 ## Requisitos de contexto
 
 Leia antes de começar:
-- [ARCHITECTURE.md](../.github/ARCHITECTURE.md) para estrutura e convenções
-- [PRODUCT.md](../.github/PRODUCT.md) para regras de negócio
-- [copilot-instructions.md](../.github/copilot-instructions.md) para regras gerais
+
+- [ARCHITECTURE.md](../ARCHITECTURE.md) para estrutura e convenções
+- [PRODUCT.md](../PRODUCT.md) para regras de negócio
+- [copilot-instructions.md](../copilot-instructions.md) para regras gerais
 
 ## O que criar
 
-Use a skill [django-app-scaffold](../.github/skills/django-app-scaffold/SKILL.md) como guia.
+Use a skill [django-app-scaffold](../skills/django-app-scaffold/SKILL.md) como guia.
 
 ### Entidade principal: `${{model_name}}`
 

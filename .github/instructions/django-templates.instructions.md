@@ -22,27 +22,38 @@ applyTo: "**/templates/**/*.html"
 ## Padrões visuais reutilizáveis
 
 Cards:
+
 ```html
-<div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+<div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm"></div>
 ```
 
 Badges de status:
+
 ```html
-<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
-             bg-green-100 text-green-800">Confirmado</span>
+<span
+  class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
+             bg-green-100 text-green-800"
+  >Confirmado</span
+>
 ```
 
 Botões primários:
+
 ```html
-<button class="rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold
-               text-night-900 hover:bg-solar-600 transition">
+<button
+  class="rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold
+               text-night-900 hover:bg-solar-600 transition"
+></button>
 ```
 
 Botões destrutivos:
+
 ```html
-<button class="rounded-lg bg-danger px-4 py-2 text-sm font-semibold
+<button
+  class="rounded-lg bg-danger px-4 py-2 text-sm font-semibold
                text-white hover:bg-red-600 transition"
-        hx-confirm="Tem certeza?">
+  hx-confirm="Tem certeza?"
+></button>
 ```
 
 ## HTMX nos templates

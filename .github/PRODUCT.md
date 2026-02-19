@@ -2,38 +2,38 @@
 
 ## Glossário do domínio
 
-| Termo em código          | Significado no negócio                                                |
-| ------------------------ | --------------------------------------------------------------------- |
-| `lead`                   | Pessoa ou empresa que demonstrou interesse em energia solar            |
-| `lead_source`            | Canal de origem do lead (indicação, site, campanha, feira)             |
-| `opportunity`            | Lead qualificado com potencial real de venda                          |
-| `proposal`               | Proposta técnico-comercial enviada ao cliente                         |
-| `contract`               | Contrato assinado vinculando cliente e empresa                        |
-| `site_survey`            | Vistoria técnica presencial no local de instalação                    |
-| `engineering_project`    | Projeto de dimensionamento do sistema fotovoltaico                    |
-| `homologation`           | Processo de aprovação junto à concessionária de energia               |
-| `invoice`                | Documento de cobrança (fatura/boleto) emitido para o cliente          |
-| `payment_entry`          | Registro do pagamento da entrada obrigatória                          |
-| `payment_entry_status`   | Estado do pagamento: `pending`, `confirmed`, `failed`, `reversed`     |
-| `work_order`             | Ordem de serviço para execução da instalação                          |
-| `ready_to_install`       | Status que habilita início da instalação (requer entrada paga)        |
-| `commissioning`          | Comissionamento: testes e ativação do sistema após instalação         |
-| `ticket`                 | Chamado de suporte técnico ou solicitação do cliente                   |
-| `maintenance_plan`       | Plano de manutenção preventiva do sistema instalado                   |
-| `generation_reading`     | Leitura de geração de energia (kWh) para monitoramento                |
+| Termo em código        | Significado no negócio                                            |
+| ---------------------- | ----------------------------------------------------------------- |
+| `lead`                 | Pessoa ou empresa que demonstrou interesse em energia solar       |
+| `lead_source`          | Canal de origem do lead (indicação, site, campanha, feira)        |
+| `opportunity`          | Lead qualificado com potencial real de venda                      |
+| `proposal`             | Proposta técnico-comercial enviada ao cliente                     |
+| `contract`             | Contrato assinado vinculando cliente e empresa                    |
+| `site_survey`          | Vistoria técnica presencial no local de instalação                |
+| `engineering_project`  | Projeto de dimensionamento do sistema fotovoltaico                |
+| `homologation`         | Processo de aprovação junto à concessionária de energia           |
+| `invoice`              | Documento de cobrança (fatura/boleto) emitido para o cliente      |
+| `payment_entry`        | Registro do pagamento da entrada obrigatória                      |
+| `payment_entry_status` | Estado do pagamento: `pending`, `confirmed`, `failed`, `reversed` |
+| `work_order`           | Ordem de serviço para execução da instalação                      |
+| `ready_to_install`     | Status que habilita início da instalação (requer entrada paga)    |
+| `commissioning`        | Comissionamento: testes e ativação do sistema após instalação     |
+| `ticket`               | Chamado de suporte técnico ou solicitação do cliente              |
+| `maintenance_plan`     | Plano de manutenção preventiva do sistema instalado               |
+| `generation_reading`   | Leitura de geração de energia (kWh) para monitoramento            |
 
 ---
 
 ## Personas e permissões
 
-| Papel (`User.role`) | Descrição                     | Acesso principal                                      |
-| -------------------- | ----------------------------- | ----------------------------------------------------- |
-| `admin`              | Administrador do sistema      | Acesso total, configuração, gestão de usuários          |
-| `manager`            | Gerente de operações          | Dashboards, relatórios, aprovações, visão de todos apps |
-| `sales`              | Consultor comercial           | CRM, vendas, propostas, contratos                       |
-| `engineer`           | Engenheiro de projeto         | Engenharia, vistoria, dimensionamento, homologação      |
-| `installer`          | Técnico instalador            | Ordens de serviço, checklists, comissionamento          |
-| `support`            | Atendente de suporte          | Chamados, manutenção, leituras de geração               |
+| Papel (`User.role`) | Descrição                | Acesso principal                                        |
+| ------------------- | ------------------------ | ------------------------------------------------------- |
+| `admin`             | Administrador do sistema | Acesso total, configuração, gestão de usuários          |
+| `manager`           | Gerente de operações     | Dashboards, relatórios, aprovações, visão de todos apps |
+| `sales`             | Consultor comercial      | CRM, vendas, propostas, contratos                       |
+| `engineer`          | Engenheiro de projeto    | Engenharia, vistoria, dimensionamento, homologação      |
+| `installer`         | Técnico instalador       | Ordens de serviço, checklists, comissionamento          |
+| `support`           | Atendente de suporte     | Chamados, manutenção, leituras de geração               |
 
 ### Regras de acesso
 
@@ -126,6 +126,7 @@
 4. `GenerationReading` monitora produção de energia (kWh/mês).
 
 **SLAs de suporte:**
+
 - Urgente (sistema parado): resposta em 4h, resolução em 24h.
 - Normal (dúvida, ajuste): resposta em 24h, resolução em 72h.
 - Manutenção preventiva: conforme plano (trimestral/semestral).
@@ -146,12 +147,12 @@
 
 ## Métricas e KPIs (Dashboard)
 
-| KPI                          | Cálculo                                        |
-| ---------------------------- | ---------------------------------------------- |
-| Taxa de conversão            | (Contracts / Leads) × 100                      |
-| Tempo médio de venda         | Média(data_contrato - data_lead)               |
-| Prazo de engenharia          | Média(data_ready_to_install - data_won)         |
-| Prazo de instalação          | Média(data_installed - data_ready_to_install)   |
-| Inadimplência de entrada     | (PaymentEntry.failed + reversed) / total × 100 |
-| SLA de suporte               | Tickets resolvidos dentro do prazo / total × 100|
-| Geração média mensal         | Média(GenerationReading.kwh) por sistema        |
+| KPI                      | Cálculo                                          |
+| ------------------------ | ------------------------------------------------ |
+| Taxa de conversão        | (Contracts / Leads) × 100                        |
+| Tempo médio de venda     | Média(data_contrato - data_lead)                 |
+| Prazo de engenharia      | Média(data_ready_to_install - data_won)          |
+| Prazo de instalação      | Média(data_installed - data_ready_to_install)    |
+| Inadimplência de entrada | (PaymentEntry.failed + reversed) / total × 100   |
+| SLA de suporte           | Tickets resolvidos dentro do prazo / total × 100 |
+| Geração média mensal     | Média(GenerationReading.kwh) por sistema         |

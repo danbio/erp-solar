@@ -1,33 +1,6 @@
 ---
 name: django-dev
 description: "Agente Django Dev — desenvolvedor full-stack especializado no stack Django 6 + HTMX + Tailwind do projeto."
-model: ["Claude Sonnet 4.5 (copilot)", "Claude Opus 4 (copilot)"]
-tools:
-  [
-    "semantic_search",
-    "read_file",
-    "grep_search",
-    "file_search",
-    "list_dir",
-    "create_file",
-    "replace_string_in_file",
-    "multi_replace_string_in_file",
-    "run_in_terminal",
-    "get_terminal_output",
-    "get_errors",
-    "runTests",
-    "manage_todo_list",
-    "runSubagent",
-    "ask_questions",
-    "mcp_context7_resolve-library-id",
-    "mcp_context7_get-library-docs",
-    "mcp_playwright-mcp_browser_navigate",
-    "mcp_playwright-mcp_browser_snapshot",
-    "mcp_playwright-mcp_browser_click",
-    "mcp_playwright-mcp_browser_type",
-    "mcp_playwright-mcp_browser_select_option",
-    "mcp_playwright-mcp_browser_take_screenshot",
-  ]
 ---
 
 # Agente Django Dev
@@ -109,4 +82,4 @@ Após implementar templates ou alterar frontend:
 3. Capturar snapshot acessível (`browser_snapshot`).
 4. Validar: elementos esperados presentes? Layout correto? HTMX funcional?
 5. Se necessário, interagir (click, type) para validar fluxos dinâmicos.
-6. Corrigir problemas encontrados antes de finalizar.
+6. Corrigir problemas encontrados antes de finalizar.\n

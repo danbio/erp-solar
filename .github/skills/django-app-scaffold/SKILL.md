@@ -16,6 +16,7 @@ Cria uma nova app Django seguindo todas as convenções do projeto.
 ## Passos
 
 1. Criar estrutura de diretórios:
+
    ```
    apps/<app_name>/
    ├── __init__.py
@@ -42,6 +43,7 @@ Cria uma nova app Django seguindo todas as convenções do projeto.
    ```
 
 2. Gerar `apps.py`:
+
    ```python
    from django.apps import AppConfig
 
@@ -53,6 +55,7 @@ Cria uma nova app Django seguindo todas as convenções do projeto.
    ```
 
 3. Gerar `models.py` com `AuditModelMixin`:
+
    ```python
    from django.db import models
    from apps.core.models import AuditModelMixin
@@ -71,6 +74,7 @@ Cria uma nova app Django seguindo todas as convenções do projeto.
    ```
 
 4. Gerar `urls.py` com namespace:
+
    ```python
    from django.urls import path
    from . import views
@@ -86,6 +90,7 @@ Cria uma nova app Django seguindo todas as convenções do projeto.
    ```
 
 5. Gerar `views.py` com CBV e suporte HTMX:
+
    ```python
    from django.contrib.auth.mixins import LoginRequiredMixin
    from django.views.generic import ListView, DetailView, CreateView, UpdateView
@@ -101,11 +106,13 @@ Cria uma nova app Django seguindo todas as convenções do projeto.
    ```
 
 6. Registrar em `config/settings/base.py` → `INSTALLED_APPS`:
+
    ```python
    "apps.<app_name>",
    ```
 
 7. Adicionar em `config/urls.py`:
+
    ```python
    path("<app_name>/", include("apps.<app_name>.urls")),
    ```

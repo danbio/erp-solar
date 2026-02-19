@@ -1,23 +1,6 @@
 ---
 name: reviewer
 description: "Agente revisor — revisa código gerado contra regras do projeto, segurança, LGPD e anti-padrões. Modo read-only."
-model: ["Claude Opus 4 (copilot)", "Claude Sonnet 4.5 (copilot)"]
-tools:
-  [
-    "semantic_search",
-    "read_file",
-    "grep_search",
-    "file_search",
-    "list_dir",
-    "get_errors",
-    "run_in_terminal",
-    "manage_todo_list",
-    "renderMermaidDiagram",
-    "mcp_context7_resolve-library-id",
-    "mcp_context7_get-library-docs",
-    "mcp_playwright-mcp_browser_navigate",
-    "mcp_playwright-mcp_browser_snapshot",
-  ]
 ---
 
 # Agente Revisor (Reviewer)

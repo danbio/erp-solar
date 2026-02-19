@@ -76,12 +76,20 @@ path("<int:pk>/<action>/", views.<Model><Action>View.as_view(), name="<model>-<a
 ### 4. Botão que dispara a ação (no template que contém o item)
 
 ```html
-<button hx-post="{% url '<app>:<model>-<action>' obj.pk %}"
-        hx-target="#<entity>-{{ obj.pk }}"
-        hx-swap="outerHTML"
-        {% if destructive %}hx-confirm="Deseja realmente {{ action_label }}?"{% endif %}
-        class="text-sm font-medium text-solar-600 hover:text-solar-700">
-    {{ action_label }}
+<button
+  hx-post="{% url '<app>:<model>-<action>' obj.pk %}"
+  hx-target="#<entity>-{{ obj.pk }}"
+  hx-swap="outerHTML"
+  {%
+  if
+  destructive
+  %}hx-confirm="Deseja realmente {{ action_label }}?"
+  {%
+  endif
+  %}
+  class="text-sm font-medium text-solar-600 hover:text-solar-700"
+>
+  {{ action_label }}
 </button>
 ```
 

@@ -1,6 +1,5 @@
 ---
 description: "Validação visual de uma página do ERP Solar usando Playwright no browser."
-mode: agent
 ---
 
 # Validação Visual com Playwright

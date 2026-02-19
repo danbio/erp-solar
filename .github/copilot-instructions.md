@@ -10,7 +10,7 @@ Fluxo oficial do negócio:
 
 > Importante: **instalação só começa após confirmação da entrada paga**.
 
-Plano completo: [.github/project-plan.md](.github/project-plan.md)
+Plano completo: [project-plan.md](project-plan.md)
 
 ---
 
@@ -178,10 +178,12 @@ Busca documentação atualizada de bibliotecas em tempo real. Configurado em `.v
 **Quando NÃO usar**: operações triviais onde o agente já tem confiança.
 
 **Workflow**:
+
 1. Resolver ID da lib: `resolve-library-id` com nome (ex: `django`, `htmx.org`, `tailwindcss`)
 2. Buscar docs: `get-library-docs` com o ID + tópico específico
 
 **Libs prioritárias do projeto**:
+
 - `django` — ORM, Forms, Views, Auth, Middleware
 - `htmx.org` — atributos, eventos, extensões
 - `tailwindcss` — classes, @theme, @utility (especialmente v4 CSS-first)
@@ -195,6 +197,7 @@ Controla um browser real para validar renderização, HTMX e UX. Configurado em 
 **Quando NÃO usar**: tarefas puramente backend (models, services, migrations).
 
 **Workflow**:
+
 1. Garantir que `python manage.py runserver` está rodando (background)
 2. Navegar para a URL da feature (`browser_navigate`)
 3. Capturar snapshot acessível (`browser_snapshot`) — preferir sobre screenshot
@@ -203,6 +206,7 @@ Controla um browser real para validar renderização, HTMX e UX. Configurado em 
 6. Corrigir problemas encontrados antes de finalizar
 
 **Agentes com acesso**:
+
 - `implementer`, `django-dev`, `frontend-dev` — acesso completo (navegar, clicar, digitar, screenshot)
 - `reviewer` — acesso read-only (apenas navegar e snapshot)
 - `planner`, `security-auditor` — sem acesso (não precisam de browser)
@@ -215,9 +219,9 @@ Documentação de referência que agentes devem consultar:
 
 | Ficheiro                                   | Propósito                                                    |
 | ------------------------------------------ | ------------------------------------------------------------ |
-| [ARCHITECTURE.md](.github/ARCHITECTURE.md) | Arquitetura técnica, convenções de código, estrutura de apps |
-| [PRODUCT.md](.github/PRODUCT.md)           | Regras de negócio, glossário, personas, gates                |
-| [project-plan.md](.github/project-plan.md) | Plano completo do ERP Solar                                  |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Arquitetura técnica, convenções de código, estrutura de apps |
+| [PRODUCT.md](PRODUCT.md)           | Regras de negócio, glossário, personas, gates                |
+| [project-plan.md](project-plan.md) | Plano completo do ERP Solar                                  |
 
 ### Instructions (aplicadas automaticamente por tipo de arquivo)
 
@@ -252,12 +256,12 @@ Documentação de referência que agentes devem consultar:
 
 ### Prompts (atalhos para tarefas comuns)
 
-| Prompt            | Ação                                    |
-| ----------------- | --------------------------------------- |
-| `new-app`         | Cria nova app Django completa           |
-| `new-model`       | Adiciona model a app existente          |
-| `review-security` | Auditoria de segurança e LGPD           |
-| `run-checks`      | Roda todas as verificações de qualidade |
+| Prompt            | Ação                                      |
+| ----------------- | ----------------------------------------- |
+| `new-app`         | Cria nova app Django completa             |
+| `new-model`       | Adiciona model a app existente            |
+| `review-security` | Auditoria de segurança e LGPD             |
+| `run-checks`      | Roda todas as verificações de qualidade   |
 | `visual-check`    | Validação visual de página com Playwright |
 
 ---
@@ -285,7 +289,7 @@ Documentação de referência que agentes devem consultar:
 
 ## Onde começar
 
-1. Validar que fluxo e estados estão iguais ao [project-plan](.github/project-plan.md).
+1. Validar que fluxo e estados estão iguais ao [project-plan](project-plan.md).
 2. Implementar primeiro o caminho crítico até `ReadyToInstall` com bloqueio por entrada paga.
 3. Só depois evoluir telas de instalação e pós-venda.
 

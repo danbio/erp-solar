@@ -1,6 +1,5 @@
 ---
 description: "Adiciona um novo model Django a uma app existente com todas as convenções do projeto."
-mode: agent
 ---
 
 # Novo Model Django
@@ -10,7 +9,8 @@ Adicione o model `${{model_name}}` à app `apps/${{app_name}}/`.
 ## Contexto obrigatório
 
 Leia antes de começar:
-- [ARCHITECTURE.md](../.github/ARCHITECTURE.md) para convenções de models
+
+- [ARCHITECTURE.md](../ARCHITECTURE.md) para convenções de models
 - O arquivo `apps/${{app_name}}/models.py` existente
 
 ## Especificação do model

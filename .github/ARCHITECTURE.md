@@ -33,13 +33,13 @@
 
 ## Camadas e responsabilidades
 
-| Camada       | Responsabilidade                                 | Tecnologia           |
-| ------------ | ------------------------------------------------ | -------------------- |
-| Apresentação | Renderização HTML, interatividade parcial         | Django Templates, HTMX 2.x, Tailwind CSS 4 |
-| Aplicação    | Orquestração de views, validação, forms           | Django Views (CBV), Django Forms |
-| Domínio      | Regras de negócio, transições de estado, gates    | Model methods, Services |
-| Persistência | Mapeamento objeto-relacional, migrations          | Django ORM, PostgreSQL |
-| Infraestrutura | Cache, filas, estáticos, pagamentos             | Redis, WhiteNoise, Mercado Pago |
+| Camada         | Responsabilidade                               | Tecnologia                                 |
+| -------------- | ---------------------------------------------- | ------------------------------------------ |
+| Apresentação   | Renderização HTML, interatividade parcial      | Django Templates, HTMX 2.x, Tailwind CSS 4 |
+| Aplicação      | Orquestração de views, validação, forms        | Django Views (CBV), Django Forms           |
+| Domínio        | Regras de negócio, transições de estado, gates | Model methods, Services                    |
+| Persistência   | Mapeamento objeto-relacional, migrations       | Django ORM, PostgreSQL                     |
+| Infraestrutura | Cache, filas, estáticos, pagamentos            | Redis, WhiteNoise, Mercado Pago            |
 
 ---
 

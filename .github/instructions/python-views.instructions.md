@@ -40,7 +40,7 @@ def post(self, request, *args, **kwargs):
 Para ações que alteram status de negócio:
 
 1. Verificar permissão do usuário
-2. Chamar `model.can_transition_to(new_status)` 
+2. Chamar `model.can_transition_to(new_status)`
 3. Se válido, executar transição e registrar auditoria
 4. Retornar partial atualizado (HTMX) ou redirect (navegação normal)
 

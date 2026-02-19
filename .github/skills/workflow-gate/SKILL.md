@@ -64,8 +64,10 @@ class Contract(AuditModelMixin, models.Model):
             return False, f"Transição de {self.status} para {new_status} não permitida."
 
         gate = self.TRANSITION_GATES.get((self.status, new_status))
-        if gate and not gate["check"](self):
-            return False, gate["error"]
+        if gate:
+            check_fn = gate["check"]
+            if not check_fn(self):
+                return False, gate["error"]
 
         return True, ""
 
@@ -118,12 +120,16 @@ class ContractTransitionView(LoginRequiredMixin, View):
 ```html
 {# billing/partials/_gate_error.html #}
 <div class="rounded-lg border border-danger bg-red-50 p-4" role="alert">
-    <div class="flex items-center gap-2">
-        <svg class="h-5 w-5 text-danger" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd"/>
-        </svg>
-        <p class="text-sm font-medium text-danger">{{ error }}</p>
-    </div>
+  <div class="flex items-center gap-2">
+    <svg class="h-5 w-5 text-danger" fill="currentColor" viewBox="0 0 20 20">
+      <path
+        fill-rule="evenodd"
+        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z"
+        clip-rule="evenodd"
+      />
+    </svg>
+    <p class="text-sm font-medium text-danger">{{ error }}</p>
+  </div>
 </div>
 ```
 

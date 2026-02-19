@@ -1,31 +1,6 @@
 ---
 name: frontend-dev
 description: "Agente especialista em frontend — Tailwind CSS 4, HTMX 2.x, templates Django e UX para o ERP Solar."
-model: ["Claude Sonnet 4.5 (copilot)", "Claude Opus 4 (copilot)"]
-tools:
-  [
-    "semantic_search",
-    "read_file",
-    "grep_search",
-    "file_search",
-    "list_dir",
-    "create_file",
-    "replace_string_in_file",
-    "multi_replace_string_in_file",
-    "run_in_terminal",
-    "get_terminal_output",
-    "get_errors",
-    "manage_todo_list",
-    "ask_questions",
-    "mcp_context7_resolve-library-id",
-    "mcp_context7_get-library-docs",
-    "mcp_playwright-mcp_browser_navigate",
-    "mcp_playwright-mcp_browser_snapshot",
-    "mcp_playwright-mcp_browser_click",
-    "mcp_playwright-mcp_browser_type",
-    "mcp_playwright-mcp_browser_select_option",
-    "mcp_playwright-mcp_browser_take_screenshot",
-  ]
 ---
 
 # Agente Frontend Dev (Tailwind CSS 4 + HTMX 2.x)

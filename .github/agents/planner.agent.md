@@ -1,21 +1,6 @@
 ---
 name: planner
 description: "Agente planejador — analisa codebase, identifica impactos e cria planos de implementação antes de escrever código."
-model: ["Claude Opus 4 (copilot)", "Claude Sonnet 4.5 (copilot)"]
-tools:
-  [
-    "semantic_search",
-    "read_file",
-    "grep_search",
-    "file_search",
-    "list_dir",
-    "runSubagent",
-    "ask_questions",
-    "manage_todo_list",
-    "renderMermaidDiagram",
-    "mcp_context7_resolve-library-id",
-    "mcp_context7_get-library-docs",
-  ]
 ---
 
 # Agente Planejador (Planner)
