@@ -116,8 +116,26 @@ Para Django, apontar para a pasta de templates:
 
 ---
 
-## HTMX 2.x — Convenções obrigatórias
+## Ícones Intelbras
 
+SVGs da marca em `static/fonts/icons/` (91 ícones, variantes filled e `_linha` outline).
+
+Renderizar **sempre** via template tag — nunca `<img>`, inline SVG manual ou emoji:
+
+```html
+{% load icons %}
+{% icon "editar" %}
+{% icon "confirmacao" css_class="h-6 w-6 text-success" %}
+{% icon "excluir_linha" css_class="h-4 w-4 text-danger" %}
+{% icon "pesquisar" css_class="h-5 w-5" aria_label="Pesquisar" %}
+```
+
+O `fill="currentColor"` é injetado automaticamente — colorir com `text-*` do Tailwind.
+Catálogo completo: `static/fonts/icons/` ou `django-templates.instructions.md`.
+
+---
+
+## HTMX 2.x — Convenções obrigatórias
 ### Setup
 
 - HTMX servido como static file local: `static/js/htmx.min.js` (14kb).

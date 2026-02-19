@@ -33,7 +33,23 @@ Antes de qualquer trabalho, leia:
   - Neutras: `slate-title`, `slate-text`, `slate-border`, `slate-muted`, `slate-light`, `slate-bg`
   - Semânticas: `success`, `danger`, `info`, `warning`
 - Nunca hardcode valores hex — use apenas nomes de token.
-- Fonte: Inter (sans-serif)
+- Fonte: Roboto (Web Family Intelbras — carregada via Google Fonts no `base.html`)
+
+### Ícones Intelbras
+
+SVGs em `static/fonts/icons/` — **sempre via template tag**, nunca `<img>` ou emoji:
+
+```html
+{% load icons %}
+{% icon "editar" %}                                           {# h-5 w-5, herda cor do pai #}
+{% icon "confirmacao" css_class="h-6 w-6 text-success" %}   {# filled + cor semântica #}
+{% icon "excluir_linha" css_class="h-4 w-4 text-danger" %}  {# outline + danger #}
+{% icon "pesquisar" css_class="h-5 w-5" aria_label="Pesquisar" %} {# acessível #}
+```
+
+Variantes: sem sufixo = filled, `_linha` = outline (preferir para ações secundárias).
+
+Catálogo completo em `django-templates.instructions.md` ou em `static/fonts/icons/`.
 
 ### HTMX 2.x
 
