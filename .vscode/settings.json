@@ -35,6 +35,15 @@
     "editor.tabSize": 2
   },
   "markdown.validate.enabled": true,
+  "markdown.validate.ignoredLinks": [
+    "project-plan.md",
+    "ARCHITECTURE.md",
+    "PRODUCT.md",
+    "../ARCHITECTURE.md",
+    "../PRODUCT.md",
+    "../copilot-instructions.md",
+    "../skills/**"
+  ],
   "markdown.updateLinksOnFileMove.enabled": "always",
   "yaml.validate": true,
   "yaml.schemas": {
