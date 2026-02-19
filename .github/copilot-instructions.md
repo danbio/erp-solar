@@ -168,6 +168,77 @@ Incluir no `base.html`:
 
 ---
 
+## Ficheiros de contexto
+
+Documentação de referência que agentes devem consultar:
+
+| Ficheiro | Propósito |
+|---|---|
+| [ARCHITECTURE.md](.github/ARCHITECTURE.md) | Arquitetura técnica, convenções de código, estrutura de apps |
+| [PRODUCT.md](.github/PRODUCT.md) | Regras de negócio, glossário, personas, gates |
+| [project-plan.md](.github/project-plan.md) | Plano completo do ERP Solar |
+
+### Instructions (aplicadas automaticamente por tipo de arquivo)
+
+| Arquivo | `applyTo` |
+|---|---|
+| `python-models.instructions.md` | `**/models.py` |
+| `python-views.instructions.md` | `**/views.py` |
+| `django-templates.instructions.md` | `**/templates/**/*.html` |
+| `python-tests.instructions.md` | `**/test*.py` |
+| `tailwind-css.instructions.md` | `static/css/**` |
+| `migrations.instructions.md` | `**/migrations/**` |
+
+### Agentes especializados
+
+| Agente | Missão |
+|---|---|
+| `planner` | Analisa codebase e cria planos (read-only) |
+| `implementer` | Executa planos, cria código, valida |
+| `reviewer` | Revisa código contra regras do projeto (read-only) |
+| `django-dev` | Dev full-stack Django + HTMX + Tailwind |
+| `frontend-dev` | Especialista Tailwind CSS 4 + HTMX 2.x |
+| `security-auditor` | Auditoria de segurança e LGPD (read-only) |
+
+### Skills (receitas reutilizáveis)
+
+| Skill | O que faz |
+|---|---|
+| `django-app-scaffold` | Cria app Django completa com convenções |
+| `htmx-partial` | Cria par view+partial HTMX |
+| `workflow-gate` | Implementa gate de transição de status |
+| `tailwind-component` | Cria componente visual reutilizável |
+
+### Prompts (atalhos para tarefas comuns)
+
+| Prompt | Ação |
+|---|---|
+| `new-app` | Cria nova app Django completa |
+| `new-model` | Adiciona model a app existente |
+| `review-security` | Auditoria de segurança e LGPD |
+| `run-checks` | Roda todas as verificações de qualidade |
+
+---
+
+## Workflow de desenvolvimento com agentes
+
+### Fluxo recomendado
+
+1. **Planejamento**: Use `@planner` para analisar o que precisa ser feito.
+2. **Implementação**: Use `@django-dev` para features completas, ou `@implementer` para seguir um plano.
+3. **Frontend**: Use `@frontend-dev` para melhorar templates, UX e componentes visuais.
+4. **Revisão**: Use `@reviewer` para validar código contra as regras.
+5. **Segurança**: Use `@security-auditor` antes de deploys ou quando tratar dados pessoais.
+
+### Atalhos com prompts
+
+- Nova app? → `/new-app`
+- Novo model? → `/new-model`
+- Verificação geral? → `/run-checks`
+- Auditoria de segurança? → `/review-security`
+
+---
+
 ## Onde começar
 
 1. Validar que fluxo e estados estão iguais ao [project-plan](.github/project-plan.md).

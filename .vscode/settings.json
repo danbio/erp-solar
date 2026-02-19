@@ -51,5 +51,7 @@
     "test*.py"
   ],
   "python.testing.pytestEnabled": false,
-  "python.testing.autoTestDiscoverOnSaveEnabled": true
+  "python.testing.autoTestDiscoverOnSaveEnabled": true,
+  "chat.promptFiles": true,
+  "chat.agentMode.enabled": true
 }
