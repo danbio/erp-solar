@@ -1,0 +1,65 @@
+{% load icons %}
+{# Partial: seleção da proposta aceita antes de marcar lead como Ganho #}
+<div class="rounded-lg border border-solar-600/40 bg-solar-300/10 p-4">
+    <div class="flex items-center gap-2 mb-3">
+        {% icon "estrela_linha" css_class="h-5 w-5 text-solar-600" %}
+        <h3 class="text-sm font-semibold text-slate-title">Qual proposta foi aceita pelo cliente?</h3>
+    </div>
+
+    <form hx-post="{% url 'crm:lead-transition' lead.pk 'won' %}"
+          hx-target="#transition-actions"
+          hx-swap="innerHTML">
+        {% csrf_token %}
+
+        <div class="space-y-2 mb-4">
+            {% for proposal in proposals %}
+                <label class="flex items-start gap-3 rounded-lg border border-slate-border bg-white p-3 cursor-pointer hover:border-solar-500 transition has-[:checked]:border-solar-500 has-[:checked]:bg-solar-300/10">
+                    <input type="radio"
+                           name="accepted_proposal_pk"
+                           value="{{ proposal.pk }}"
+                           required
+                           class="mt-0.5 accent-solar-500 shrink-0"
+                           {% if forloop.first and proposals|length == 1 %}checked{% endif %}>
+                    <div class="min-w-0">
+                        <p class="text-sm font-medium text-slate-title truncate">
+                            {{ proposal.title|default:"Proposta sem título" }}
+                        </p>
+                        <p class="text-xs text-slate-muted mt-0.5">
+                            #{{ proposal.pk }} ·
+                            {% if proposal.system_kwp %}{{ proposal.system_kwp }} kWp · {% endif %}
+                            {% if proposal.total_value %}R$ {{ proposal.total_value|floatformat:2 }} · {% endif %}
+                            {{ proposal.get_status_display }}
+                        </p>
+                        <p class="text-xs text-slate-muted">
+                            Criada em {{ proposal.created_at|date:"d/m/Y" }}
+                        </p>
+                    </div>
+                </label>
+            {% empty %}
+                <p class="text-sm text-slate-muted text-center py-2">Nenhuma proposta ativa encontrada.</p>
+            {% endfor %}
+        </div>
+
+        <div class="flex gap-2">
+            <button type="submit"
+                    class="flex-1 justify-center btn-success">
+                {% icon "confirmacao" css_class="h-4 w-4" %}
+                Confirmar e Prosseguir
+            </button>
+            <button type="button"
+                    class="btn-secondary"
+                    hx-get="{% url 'crm:lead-detail' lead.pk %}"
+                    hx-target="#transition-actions"
+                    hx-swap="innerHTML"
+                    hx-select="#transition-actions > *"
+                    onclick="location.reload()">
+                Cancelar
+            </button>
+        </div>
+    </form>
+</div>
+
+{# OOB: badge atualizado se necessário #}
+{% if is_htmx_response %}
+    <div id="lead-status-badge" hx-swap-oob="true">{% include "crm/partials/_lead_status_badge.html" %}</div>
+{% endif %}

@@ -49,15 +49,70 @@
 core (base, healthcheck)
   └── users (autenticação, roles, permissões)
         └── crm (leads, pipeline, origens)
-              └── sales (oportunidades, propostas, contratos)
-                    └── engineering (vistoria, projeto, homologação)
-                          └── billing (cobrança entrada, webhook, conciliação)
-                                └── installation (OS, execução, comissionamento)
-                                      └── support_om (chamados, manutenção, leituras)
+              └── catalog (fornecedores, catálogo de produtos, config solar)
+                    └── sales (propostas, contratos, dimensionamento, precificação)
+                          └── engineering (vistoria, projeto, homologação)
+                                └── billing (cobrança entrada, webhook, conciliação)
+                                      └── installation (OS, execução, comissionamento)
+                                            └── support_om (chamados, manutenção, leituras)
 ```
 
 > **Regra:** cada app pode importar apenas de apps anteriores na cadeia.
 > Não há imports circulares. `installation` não importa de `support_om`.
+
+---
+
+## Novos domínios: catálogo e configuração solar
+
+### `catalog` — Fornecedores e produtos
+
+```
+Supplier (Fornecedor)
+├── name                    # "Intelbras", "Soollar"
+├── slug                    # Identificador único
+├── api_url                 # Futuro: endpoint de sincronização
+├── api_key                 # Futuro: credencial
+├── is_active
+├── contact_info, notes
+
+Product (Produto do catálogo)
+├── supplier → FK Supplier
+├── category                # panel, inverter, structure, string_box, wiring, other
+├── sku                     # Código do fornecedor
+├── brand, model_name
+├── power_w                 # Potência (W) — para painéis e inversores
+├── phase_type              # single/bi/three — para inversores
+├── cost_price              # Preço de custo/tabela do fornecedor
+├── sale_price              # Preço de venda sugerido
+├── last_price_update
+├── is_active
+```
+
+### `SolarConfig` — Configuração dinâmica do sistema
+
+Singleton editável pelo admin. Centraliza parâmetros de dimensionamento,
+precificação e financiamento. Pode residir em `catalog` ou `core`.
+
+```
+SolarConfig (singleton)
+├── Tarifas: tarifa_kwh, taxa_disponibilidade
+├── Técnicos: hsp, fator_perda, oversizing_inversor
+├── Precificação: markup_padrao, mao_de_obra_por_kwp, desconto_avista_pct, rwp_minimo
+├── Financiamento: carencia_dias, taxa_mensal_financiamento, taxa_mensal_cartao
+├── Proposta: validade_dias, max_parcelas_financiamento, max_parcelas_cartao
+```
+
+### Serviço de dimensionamento (`SolarSizingService`)
+
+Localizado em `apps/catalog/services.py` (ou `apps/sales/services.py`).
+Recebe `SolarConfig` e calcula:
+
+- `kwh_from_cost(gasto_mensal)` — R$/mês → kWh
+- `kwp_from_kwh(kwh_mensal)` — kWh → kWp
+- `kwh_from_kwp(kwp)` — kWp → kWh (caminho inverso)
+- `suggest_panels(kwp, painel)` — quantidade de painéis
+- `suggest_inverter(dc_power_w, inversores)` — inversor compatível
+- `payback_months(valor_total, economia_mensal)` — tempo de retorno
 
 ---
 

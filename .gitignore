@@ -38,3 +38,14 @@ Thumbs.db
 
 # ─── Notas de versão (arquivo temporário) ───────────────────────────
 Notas Versao*.md
+
+# ─── Binários externos (baixar do GitHub Releases) ──────────────────
+tailwindcss.exe
+tailwindcss
+
+# ─── Arquivos de referência e datasheets (não são código) ────────────
+Produtos/
+Referencias/
+
+# ─── Artefatos de ferramentas de automação/teste ─────────────────────
+.playwright-mcp/

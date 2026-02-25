@@ -1,0 +1,15 @@
+{# Partial HTMX: opções de produto para select dinâmico #}
+{% for product in products %}
+    <option value="{{ product.pk }}"
+            data-power="{{ product.power_w|default:'' }}"
+            data-cost="{{ product.cost_price }}"
+            data-sale="{{ product.get_sale_price|floatformat:2 }}"
+            data-brand="{{ product.brand }}"
+            data-model="{{ product.model_name }}">
+        {{ product.supplier.name }} — {{ product.brand }} {{ product.model_name }}
+        {% if product.power_w %}({{ product.power_w }}W){% endif %}
+        — R$ {{ product.cost_price|floatformat:2 }}
+    </option>
+{% empty %}
+    <option value="" disabled>Nenhum produto encontrado</option>
+{% endfor %}

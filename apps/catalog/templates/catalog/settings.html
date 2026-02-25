@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    Configurações — ERP Solar
+{% endblock title %}
+{% block content %}
+    <div class="space-y-8">
+        <c-page-header title="Configurações" subtitle="Gerencie os parâmetros do sistema, usuários, catálogo de produtos e fornecedores." />
+        <!-- ── Seção: Sistema ──────────────────────────────────────────── -->
+        <section class="space-y-3">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-muted">Sistema</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <!-- Configuração Solar -->
+                <a href="{% url 'catalog:config-edit' %}"
+                   class="group flex items-start gap-4 rounded-xl border border-slate-border bg-white p-5 shadow-sm transition hover:border-solar-500 hover:shadow-md">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-solar-500/10 text-solar-600 group-hover:bg-solar-500/20 transition">
+                        {% icon "configuracao_linha" css_class="h-5 w-5" %}
+                    </div>
+                    <div class="min-w-0">
+                        <p class="font-semibold text-slate-title">Configuração Solar</p>
+                        <p class="mt-0.5 text-sm text-slate-muted">Tarifas, markup, mão de obra, financiamento e parâmetros técnicos.</p>
+                        {% if config %}
+                            <p class="mt-2 text-xs text-slate-muted">
+                                Markup padrão: <span class="font-medium text-slate-text">{% widthratio config.markup_padrao 1 100 %}%</span>
+                                &nbsp;·&nbsp;
+                                Tarifa: <span class="font-medium text-slate-text">R$ {{ config.tarifa_kwh }}/kWh</span>
+                            </p>
+                        {% endif %}
+                    </div>
+                </a>
+                <!-- Usuários -->
+                <a href="{% url 'users:user-list' %}"
+                   class="group flex items-start gap-4 rounded-xl border border-slate-border bg-white p-5 shadow-sm transition hover:border-solar-500 hover:shadow-md">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-solar-500/10 text-solar-600 group-hover:bg-solar-500/20 transition">
+                        {% icon "nome_usuario_perfil_linha" css_class="h-5 w-5" %}
+                    </div>
+                    <div class="min-w-0">
+                        <p class="font-semibold text-slate-title">Usuários</p>
+                        <p class="mt-0.5 text-sm text-slate-muted">Contas de acesso, papéis e permissões do sistema.</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+        <!-- ── Seção: Catálogo ──────────────────────────────────────────── -->
+        <section class="space-y-3">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-muted">Catálogo de Produtos</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <!-- Fornecedores -->
+                <a href="{% url 'catalog:supplier-list' %}"
+                   class="group flex items-start gap-4 rounded-xl border border-slate-border bg-white p-5 shadow-sm transition hover:border-solar-500 hover:shadow-md">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ocean-500/10 text-ocean-600 group-hover:bg-ocean-500/20 transition">
+                        {% icon "rede_linha" css_class="h-5 w-5" %}
+                    </div>
+                    <div class="min-w-0">
+                        <p class="font-semibold text-slate-title">Fornecedores</p>
+                        <p class="mt-0.5 text-sm text-slate-muted">Cadastro de fornecedores de equipamentos fotovoltaicos.</p>
+                    </div>
+                </a>
+                <!-- Produtos -->
+                <a href="{% url 'catalog:product-list' %}"
+                   class="group flex items-start gap-4 rounded-xl border border-slate-border bg-white p-5 shadow-sm transition hover:border-solar-500 hover:shadow-md">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ocean-500/10 text-ocean-600 group-hover:bg-ocean-500/20 transition">
+                        {% icon "copiar_lista" css_class="h-5 w-5" %}
+                    </div>
+                    <div class="min-w-0">
+                        <p class="font-semibold text-slate-title">Produtos</p>
+                        <p class="mt-0.5 text-sm text-slate-muted">Módulos solares, inversores, estruturas e demais itens.</p>
+                    </div>
+                </a>
+                <!-- Novo Fornecedor (atalho) -->
+                <a href="{% url 'catalog:supplier-create' %}"
+                   class="group flex items-start gap-4 rounded-xl border border-dashed border-slate-border bg-white p-5 shadow-sm transition hover:border-solar-500 hover:shadow-md">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-slate-muted group-hover:bg-solar-500/10 group-hover:text-solar-600 transition">
+                        {% icon "gravar" css_class="h-5 w-5" %}
+                    </div>
+                    <div class="min-w-0">
+                        <p class="font-semibold text-slate-title">Novo Fornecedor</p>
+                        <p class="mt-0.5 text-sm text-slate-muted">Cadastrar um novo fornecedor de equipamentos.</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </div>
+{% endblock content %}

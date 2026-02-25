@@ -13,8 +13,9 @@ class InvoiceAdmin(admin.ModelAdmin):
         "due_date",
         "status",
         "is_entry",
+        "is_complement",
     ]
-    list_filter = ["status", "is_entry"]
+    list_filter = ["status", "is_entry", "is_complement"]
     search_fields = ["number", "contract__code", "contract__lead__name"]
     readonly_fields = ["number", "created_at", "updated_at", "created_by"]
     ordering = ["-created_at"]

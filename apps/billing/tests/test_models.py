@@ -9,7 +9,7 @@ User = get_user_model()
 
 
 def create_fixtures():
-    user = User.objects.create_user(
+    user = User.objects.create_user(  # type: ignore[attr-defined]
         username="billing_user", password="pass", role="manager"
     )
     lead = Lead.objects.create(
@@ -80,6 +80,10 @@ class PaymentEntryConfirmTest(TestCase):
         )
         entry.confirm(user=self.user)
         self.contract.refresh_from_db()
+
+        # Gate exige pagamento confirmado E contrato assinado
+        self.contract.sign_status = Contract.ContractSignStatus.SIGNED
+        self.contract.save(update_fields=["sign_status"])
 
         can, error = self.contract.can_transition_to(Contract.Status.READY_TO_INSTALL)
         self.assertTrue(can)

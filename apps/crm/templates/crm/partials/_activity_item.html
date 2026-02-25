@@ -1,0 +1,43 @@
+{% load icons %}
+{# Item de atividade na timeline do lead #}
+<li class="flex gap-3 text-sm group">
+    <span class="mt-0.5 h-6 w-6 shrink-0 rounded-full bg-solar-500/10 flex items-center justify-center">
+        {% if activity.activity_type == "call" %}
+            {% icon "telefone_linha" css_class="h-3 w-3 text-solar-600" %}
+        {% elif activity.activity_type == "email" %}
+            {% icon "email_linha" css_class="h-3 w-3 text-ocean-600" %}
+        {% elif activity.activity_type == "meeting" %}
+            {% icon "calendario_linha" css_class="h-3 w-3 text-solar-600" %}
+        {% elif activity.activity_type == "whatsapp" %}
+            {% icon "celular_linha" css_class="h-3 w-3 text-success" %}
+        {% elif activity.activity_type == "visit" %}
+            {% icon "localizacao_linha" css_class="h-3 w-3 text-solar-600" %}
+        {% else %}
+            {% icon "nota_linha" css_class="h-3 w-3 text-slate-muted" %}
+        {% endif %}
+    </span>
+    <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-medium text-slate-title">{{ activity.get_activity_type_display }}</span>
+            {% if not activity.completed %}
+                <span class="rounded-full bg-warning/15 px-2 py-0.5 text-xs text-warning-dark font-medium">Pendente</span>
+            {% endif %}
+            {% if activity.scheduled_at %}
+                <span class="text-xs text-slate-muted">{{ activity.scheduled_at|date:"d/m/Y H:i" }}</span>
+            {% endif %}
+        </div>
+        <p class="mt-0.5 text-slate-text whitespace-pre-line">{{ activity.description }}</p>
+        <p class="mt-1 text-xs text-slate-muted">
+            {{ activity.created_at|date:"d/m/Y H:i" }}
+            {% if activity.created_by %}
+                por {{ activity.created_by.get_full_name|default:activity.created_by.username }}
+            {% endif %}
+        </p>
+    </div>
+    <button class="opacity-0 group-hover:opacity-100 transition shrink-0 text-slate-muted hover:text-danger"
+            hx-post="{% url 'crm:activity-delete' activity.pk %}"
+            hx-target="#activity-section"
+            hx-swap="outerHTML"
+            hx-confirm="Excluir esta atividade?"
+            title="Excluir">{% icon "excluir_linha" css_class="h-4 w-4" %}</button>
+</li>

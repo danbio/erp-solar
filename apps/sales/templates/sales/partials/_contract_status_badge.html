@@ -1,15 +1,15 @@
 {% with status=contract.status %}
     {% if status == "engineering" %}
-        <span class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">Engenharia</span>
+        <span class="badge badge-info">Engenharia</span>
     {% elif status == "invoiced" %}
-        <span class="inline-flex items-center rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">Faturado</span>
+        <span class="badge badge-warning">Faturado</span>
     {% elif status == "ready_to_install" %}
-        <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Pronto p/ Instal.</span>
+        <span class="badge badge-success">Pronto p/ Instal.</span>
     {% elif status == "installed" %}
-        <span class="inline-flex items-center rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-800">Instalado</span>
+        <span class="badge badge-teal">Instalado</span>
     {% elif status == "om_active" %}
-        <span class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-800">O&M Ativo</span>
+        <span class="badge badge-purple">O&M Ativo</span>
     {% elif status == "cancelled" %}
-        <span class="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">Cancelado</span>
+        <span class="badge badge-danger">Cancelado</span>
     {% endif %}
 {% endwith %}

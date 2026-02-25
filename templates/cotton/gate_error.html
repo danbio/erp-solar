@@ -1,0 +1,20 @@
+<!-- Banner de erro de gate: error (obrigatório), title (opcional), domid (padrão: "gate-error") -->
+<c-vars title="" domid="gate-error" />
+{% load icons %}
+<div id="{{ domid }}"
+     class="rounded-lg border border-danger bg-red-50 p-4"
+     role="alert"
+     aria-live="assertive">
+    <div class="flex items-start gap-3">
+        {% icon "alerta" css_class="h-5 w-5 text-danger shrink-0 mt-0.5" %}
+        <div>
+            {% if title %}
+                <p class="text-sm font-semibold text-danger">{{ title }}</p>
+                <p class="mt-1 text-sm text-red-700">{{ error }}</p>
+            {% else %}
+                <p class="text-sm font-semibold text-danger">Transição bloqueada pelo gate de negócio</p>
+                <p class="mt-1 text-sm text-red-700">{{ error }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>

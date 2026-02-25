@@ -1,0 +1,54 @@
+{# Partial: card de disponibilidade em estoque para embed no catálogo #}
+{# Variáveis: product, availability (dict: on_hand/reserved/available/below_minimum/is_negative) #}
+{% load icons %}
+<div class="rounded-lg border border-slate-border bg-white shadow-sm p-4"
+     id="availability-card">
+    <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-semibold text-slate-title flex items-center gap-1">
+            {% icon "estoque_linha" css_class="h-4 w-4 text-solar-500" %}
+            Disponibilidade em estoque
+        </h3>
+        {% if availability %}
+            {% if availability.is_negative %}
+                <span class="badge badge-danger">Negativo</span>
+            {% elif availability.below_minimum %}
+                <span class="badge badge-warning">Abaixo do mínimo</span>
+            {% else %}
+                <span class="badge badge-success">Normal</span>
+            {% endif %}
+        {% endif %}
+    </div>
+    {% if availability %}
+        <dl class="grid grid-cols-3 gap-3 text-center">
+            <div class="rounded-md bg-gray-50 py-2">
+                <dt class="text-xs text-slate-muted">Em mãos</dt>
+                <dd class="mt-1 text-lg font-bold {% if availability.is_negative %}text-danger{% else %}text-slate-title{% endif %}">
+                    {{ availability.on_hand }}
+                </dd>
+            </div>
+            <div class="rounded-md bg-gray-50 py-2">
+                <dt class="text-xs text-slate-muted">Reservado</dt>
+                <dd class="mt-1 text-lg font-bold text-info-dark">
+                    {{ availability.reserved }}
+                </dd>
+            </div>
+            <div class="rounded-md bg-gray-50 py-2">
+                <dt class="text-xs text-slate-muted">Disponível</dt>
+                <dd class="mt-1 text-lg font-bold {% if availability.available <= 0 %}text-danger{% elif availability.below_minimum %}text-warning{% else %}text-success{% endif %}">
+                    {{ availability.available }}
+                </dd>
+            </div>
+        </dl>
+        {% if product.stock %}
+            <div class="mt-3 flex justify-end">
+                <a href="{% url 'inventory:stock-item-detail' product.stock.pk %}"
+                   class="text-xs text-solar-600 hover:underline flex items-center gap-1">
+                    {% icon "pesquisar_linha" css_class="h-3 w-3" %}
+                    Ver movimentações
+                </a>
+            </div>
+        {% endif %}
+    {% else %}
+        <p class="text-sm text-slate-muted text-center py-2">Sem registro de estoque para este produto.</p>
+    {% endif %}
+</div>

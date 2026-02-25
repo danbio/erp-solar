@@ -46,9 +46,14 @@ class Invoice(AuditModelMixin, models.Model):
         verbose_name="É a entrada?",
         help_text="Quando marcada como paga, confirma o pagamento de entrada do contrato.",
     )
+    is_complement = models.BooleanField(
+        default=False,
+        verbose_name="É o complemento?",
+        help_text="Fatura do saldo restante. Quando paga, desbloqueia o comissionamento.",
+    )
     notes = models.TextField(blank=True, verbose_name="Observações")
 
-    class Meta:
+    class Meta(AuditModelMixin.Meta):
         verbose_name = "Fatura"
         verbose_name_plural = "Faturas"
         ordering = ["-created_at"]
@@ -111,7 +116,7 @@ class PaymentEntry(AuditModelMixin, models.Model):
     )
     notes = models.TextField(blank=True, verbose_name="Observações")
 
-    class Meta:
+    class Meta(AuditModelMixin.Meta):
         verbose_name = "Lançamento de entrada"
         verbose_name_plural = "Lançamentos de entrada"
         ordering = ["-paid_at"]
@@ -122,7 +127,9 @@ class PaymentEntry(AuditModelMixin, models.Model):
     def confirm(self, user=None):
         """
         Confirma o pagamento e desbloqueia o gate financeiro do contrato.
-        Esta é a operação crítica que permite avançar para ReadyToInstall.
+        - Se is_entry: desbloqueia a transição Invoiced → ReadyToInstall.
+        - Se is_complement: desbloqueia o comissionamento (IN_PROGRESS → COMMISSIONED).
+        Esta é a operação crítica que permite avançar no fluxo de instalação.
         """
         if self.confirmed:
             return
@@ -135,20 +142,38 @@ class PaymentEntry(AuditModelMixin, models.Model):
         )
 
         # Atualizar a fatura para paga
-        if self.invoice.is_entry:
+        if self.invoice.is_entry or self.invoice.is_complement:
             self.invoice.status = Invoice.Status.PAID
             self.invoice.save(update_fields=["status", "updated_at"])
 
-            # GATE: desbloquear contrato
             contract = self.invoice.contract
-            contract.payment_entry_status = Contract.PaymentEntryStatus.CONFIRMED
-            contract.payment_confirmed_at = self.confirmed_at
-            contract.payment_confirmed_by = user
-            contract.save(
-                update_fields=[
-                    "payment_entry_status",
-                    "payment_confirmed_at",
-                    "payment_confirmed_by",
-                    "updated_at",
-                ]
-            )
+
+            if self.invoice.is_entry:
+                # GATE: desbloquear contrato para ReadyToInstall
+                contract.payment_entry_status = Contract.PaymentEntryStatus.CONFIRMED
+                contract.payment_confirmed_at = self.confirmed_at
+                contract.payment_confirmed_by = user
+                contract.save(
+                    update_fields=[
+                        "payment_entry_status",
+                        "payment_confirmed_at",
+                        "payment_confirmed_by",
+                        "updated_at",
+                    ]
+                )
+
+            if self.invoice.is_complement:
+                # GATE: desbloquear comissionamento
+                contract.payment_complement_status = (
+                    Contract.PaymentEntryStatus.CONFIRMED
+                )
+                contract.payment_complement_confirmed_at = self.confirmed_at
+                contract.payment_complement_confirmed_by = user
+                contract.save(
+                    update_fields=[
+                        "payment_complement_status",
+                        "payment_complement_confirmed_at",
+                        "payment_complement_confirmed_by",
+                        "updated_at",
+                    ]
+                )

@@ -1,0 +1,16 @@
+<!-- Breadcrumb: parent_label, parent_url, current_label (obrigatórios); item_label, item_url (opcionais) -->
+<c-vars item_label="" item_url="" />
+<nav class="flex items-center gap-2 text-sm text-slate-muted"
+     aria-label="Breadcrumb">
+    <a href="{{ parent_url }}" class="hover:text-solar-600">{{ parent_label }}</a>
+    <span aria-hidden="true">/</span>
+    {% if item_label %}
+        {% if item_url %}
+            <a href="{{ item_url }}" class="hover:text-solar-600">{{ item_label }}</a>
+        {% else %}
+            <span>{{ item_label }}</span>
+        {% endif %}
+        <span aria-hidden="true">/</span>
+    {% endif %}
+    <span class="text-slate-title" aria-current="page">{{ current_label }}</span>
+</nav>

@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    {% if proposal %}
+        Editar {{ proposal.code }}
+    {% else %}
+        Nova Proposta
+    {% endif %}
+    — Vendas
+{% endblock title %}
+{% block content %}
+    <div class="space-y-6">
+        {% url 'sales:proposal-list' as proposal_list_url %}
+        {% if proposal %}
+            <c-breadcrumb parent_label="Propostas" :parent_url="proposal_list_url" :current_label="proposal.code" />
+        {% else %}
+            <c-breadcrumb parent_label="Propostas" :parent_url="proposal_list_url" current_label="Nova Proposta" />
+        {% endif %}
+        <h1 class="text-2xl font-bold text-slate-title">
+            {% if proposal %}
+                Editar {{ proposal.code }}
+                {% if lead %}— {{ lead.name }}{% endif %}
+            {% elif lead %}
+                Nova Proposta — {{ lead.name }}
+            {% else %}
+                Nova Proposta
+            {% endif %}
+        </h1>
+
+        {# ── Painel de dimensionamento automático ─────────────────── #}
+        {% if sizing and suggestion and not proposal %}
+            {% include "sales/partials/_sizing_suggestion.html" %}
+        {% endif %}
+
+        <form method="post" id="proposal-form" class="space-y-6" novalidate>
+            {% csrf_token %}
+            {# Lead: hidden quando fornecido via contexto #}
+            {% if lead %}
+                <input type="hidden" name="lead" value="{{ lead.pk }}">
+            {% else %}
+                <div class="card p-6">
+                    <label class="block text-sm font-medium text-slate-text">
+                        Lead / Cliente <span class="text-danger">*</span>
+                    </label>
+                    {{ form.lead }}
+                    {% if form.lead.errors %}<p class="mt-1 text-xs text-danger">{{ form.lead.errors.0 }}</p>{% endif %}
+                </div>
+            {% endif %}
+            <div class="grid gap-6 lg:grid-cols-3">
+                {# ── Coluna principal (2/3) ───────────────────────────────────── #}
+                <div class="lg:col-span-2 space-y-6">
+                    {# Condições Comerciais #}
+                    <div class="card p-6">
+                        <h2 class="section-title mb-4">Condições Comerciais</h2>
+                        <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                            <div class="col-span-2">
+                                <label class="block text-xs font-medium text-slate-text">Condições de pagamento</label>
+                                {{ form.payment_terms }}
+                                {% if form.payment_terms.errors %}<p class="mt-1 text-xs text-danger">{{ form.payment_terms.errors.0 }}</p>{% endif %}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-text">Validade da proposta</label>
+                                {{ form.valid_until }}
+                                {% if form.valid_until.errors %}<p class="mt-1 text-xs text-danger">{{ form.valid_until.errors.0 }}</p>{% endif %}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-text">Desconto (R$)</label>
+                                {{ form.discount }}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-text">Entrada (R$)</label>
+                                {{ form.entry_value }}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-text">Prazo instalação (dias)</label>
+                                {{ form.installation_days }}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-text">Garantia (anos)</label>
+                                {{ form.warranty_years }}
+                            </div>
+                        </div>
+                    </div>
+                    {# Dimensionamento e Custos #}
+                    <div class="card p-6">
+                        <h2 class="section-title mb-4">Dimensionamento e Custos</h2>
+                        <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-text">
+                                    Potência (kWp)
+                                    {% if sizing and not proposal %}
+                                        <span class="ml-1 rounded-full bg-solar-500/10 px-1.5 py-0.5 text-[10px] font-medium text-solar-600">auto</span>
+                                    {% endif %}
+                                </label>
+                                {{ form.system_kwp }}
+                                {% if form.system_kwp.errors %}<p class="mt-1 text-xs text-danger">{{ form.system_kwp.errors.0 }}</p>{% endif %}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-text">Mão de obra (R$)</label>
+                                {{ form.labor_cost }}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-text">Frete (R$)</label>
+                                {{ form.freight_cost }}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-text">Projeto elétrico (R$)</label>
+                                {{ form.project_cost }}
+                            </div>
+                        </div>
+                    </div>
+                    {# Itens do Sistema — formset com linhas dinâmicas via HTMX #}
+                    <div class="card p-6">
+                        <div class="mb-4 flex items-center justify-between">
+                            <h2 class="section-title">Itens do Sistema</h2>
+                            {# Botão recalcular sugestão — aparece só na criação com lead qualificado #}
+                            {% if sizing and lead and not proposal %}
+                                <button type="button"
+                                        class="inline-flex items-center gap-1.5 rounded-md border border-solar-500/40 bg-solar-500/8 px-3 py-1.5 text-xs font-medium text-solar-600 transition hover:bg-solar-500/15"
+                                        hx-get="{% url 'sales:proposal-suggest-items' %}?lead_pk={{ lead.pk }}"
+                                        hx-target="#formset-container"
+                                        hx-swap="innerHTML"
+                                        hx-indicator="#suggest-spinner">
+                                    {% icon "pesquisar" css_class="h-3.5 w-3.5" %}
+                                    Recalcular kit
+                                    <span id="suggest-spinner" class="htmx-indicator text-solar-500">⟳</span>
+                                </button>
+                            {% endif %}
+                        </div>
+                        {{ formset.management_form }}
+                        <div id="formset-container" class="space-y-4">
+                            {% for item_form in formset %}
+                                {% include "sales/partials/_item_row.html" with item_form=item_form index=forloop.counter0 can_delete=True %}
+                            {% endfor %}
+                        </div>
+                        <div class="mt-4 border-t border-slate-border pt-4">
+                            <button type="button"
+                                    class="btn-secondary text-sm"
+                                    hx-get="{% url 'sales:item-row' %}"
+                                    hx-target="#formset-container"
+                                    hx-swap="beforeend"
+                                    hx-include="#id_items-TOTAL_FORMS"
+                                    hx-on:htmx:after-request="var el=document.getElementById('id_items-TOTAL_FORMS'); el.value=parseInt(el.value)+1">
+                                {% icon "adicionar_linha" css_class="h-4 w-4" %}
+                                Adicionar item
+                            </button>
+                        </div>
+                    </div>
+                    {# Observações #}
+                    <div class="card p-6">
+                        <label class="block text-xs font-medium text-slate-text mb-1">Observações</label>
+                        {{ form.notes }}
+                    </div>
+                </div>
+                {# ── Painel lateral (1/3) — Preview Técnico ao vivo ────────────── #}
+                <div class="space-y-4">
+                    <div class="card p-6">
+                        <h2 class="section-title mb-4">Preview Técnico</h2>
+                        <div id="proposal-financials"
+                             hx-get="{% url 'sales:proposal-calc' %}"
+                             hx-trigger="load, change from:.calc-trigger delay:400ms"
+                             hx-target="this"
+                             hx-swap="innerHTML"
+                             hx-include=".calc-trigger">
+                            <p class="text-sm text-slate-muted">Informe o kWp para ver a estimativa.</p>
+                        </div>
+                    </div>
+                    {# Retorno do cliente (se sizing disponível) #}
+                    {% if sizing and not proposal %}
+                        <div class="card p-4 space-y-2">
+                            <h2 class="section-title">Retorno ao cliente</h2>
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-slate-text">Geração estimada</span>
+                                <span class="font-semibold text-slate-title">{{ sizing.geracao_estimada_kwh|floatformat:0 }} kWh/mês</span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-slate-text">Economia mensal</span>
+                                <span class="font-semibold text-success">R$ {{ sizing.economia_mensal|floatformat:2 }}</span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-slate-text">HSP utilizado</span>
+                                <span class="font-semibold text-slate-title">{{ suggestion.hsp_used }}h/dia</span>
+                            </div>
+                        </div>
+                    {% endif %}
+                    {# Botões de ação #}
+                    <div class="card p-4 flex flex-col gap-2">
+                        <button type="submit" class="btn-primary w-full justify-center">
+                            {% icon "confirmacao_linha" css_class="h-4 w-4" %}
+                            Salvar proposta
+                        </button>
+                        {% if proposal %}
+                            <a href="{% url 'sales:proposal-detail' proposal.pk %}"
+                               class="btn-secondary w-full justify-center text-center">Cancelar</a>
+                        {% else %}
+                            <a href="{% url 'sales:proposal-list' %}"
+                               class="btn-secondary w-full justify-center text-center">Cancelar</a>
+                        {% endif %}
+                    </div>
+                    {% if formset.non_form_errors %}
+                        <div class="rounded-lg border border-danger/30 bg-danger/10 p-4 text-sm text-danger">
+                            {{ formset.non_form_errors }}
+                        </div>
+                    {% endif %}
+                    {% if form.non_field_errors %}
+                        <div class="rounded-lg border border-danger/30 bg-danger/10 p-4 text-sm text-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+{% endblock content %}
+{% block extra_js %}
+    <script>
+        // Quando ProposalSuggestItemsView retornar novos itens via HTMX,
+        // atualiza o management form TOTAL_FORMS para que o Django aceite o formset.
+        document.body.addEventListener("suggestItemsLoaded", function (evt) {
+            var total = evt.detail && evt.detail.value;
+            if (!total) return;
+            var el = document.getElementById("id_items-TOTAL_FORMS");
+            if (el) el.value = total;
+        });
+    </script>
+{% endblock extra_js %}
+

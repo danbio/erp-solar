@@ -1,15 +1,9 @@
 {% with ps=contract.payment_entry_status %}
     {% if ps == "confirmed" %}
-        <span class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
-            Confirmado
-        </span>
+        <span class="badge badge-success">Confirmado</span>
     {% elif ps == "failed" %}
-        <span class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">
-            Falhou
-        </span>
+        <span class="badge badge-danger">Falhou</span>
     {% else %}
-        <span class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">
-            Pendente
-        </span>
+        <span class="badge badge-neutral">Pendente</span>
     {% endif %}
 {% endwith %}

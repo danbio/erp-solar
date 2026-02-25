@@ -1,0 +1,6 @@
+<!-- Card de metadados: obj (obrigatório — precisa de created_at, updated_at, created_by opcional) -->
+<div class="card p-4 text-xs text-slate-muted space-y-1">
+    <p>Criado em {{ obj.created_at|date:"d/m/Y H:i" }}</p>
+    <p>Atualizado em {{ obj.updated_at|date:"d/m/Y H:i" }}</p>
+    {% if obj.created_by %}<p>Por {{ obj.created_by.get_full_name|default:obj.created_by.username }}</p>{% endif %}
+</div>

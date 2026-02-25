@@ -1,23 +1,21 @@
 {% extends "base.html" %}
 {% load icons %}
-{% block title %}{{ lead.name }} — CRM{% endblock %}
+{% block title %}
+    {{ lead.name }} — CRM
+{% endblock title %}
 {% block content %}
     <div class="space-y-6">
         {# Navegação breadcrumb #}
-        <nav class="flex items-center gap-2 text-sm text-slate-muted">
-            <a href="{% url 'crm:lead-list' %}" class="hover:text-solar-600">CRM</a>
-            <span>/</span>
-            <span class="text-slate-title">{{ lead.name }}</span>
-        </nav>
+        {% url 'crm:lead-list' as crm_list_url %}
+        <c-breadcrumb parent_label="CRM" :parent_url="crm_list_url" :current_label="lead.name" />
         <div class="flex items-start justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-slate-title">{{ lead.name }}</h1>
                 {% if lead.company %}<p class="text-sm text-slate-text">{{ lead.company }}</p>{% endif %}
             </div>
             <div class="flex items-center gap-3">
-                {% include "crm/partials/_lead_status_badge.html" %}
-                <a href="{% url 'crm:lead-update' lead.pk %}"
-                   class="inline-flex items-center gap-2 rounded-lg border border-slate-border px-3 py-1.5 text-sm text-slate-text hover:bg-slate-bg transition">
+                <div id="lead-status-badge">{% include "crm/partials/_lead_status_badge.html" %}</div>
+                <a href="{% url 'crm:lead-update' lead.pk %}" class="btn-secondary">
                     {% icon "editar_linha" css_class="h-4 w-4" %}
                     Editar
                 </a>
@@ -26,19 +24,35 @@
         <div class="grid gap-6 lg:grid-cols-3">
             {# Dados do lead #}
             <div class="lg:col-span-2 space-y-6">
-                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Informações</h2>
+                <div class="card p-6">
+                    <h2 class="section-title mb-4">Informações</h2>
                     <dl class="grid grid-cols-2 gap-4">
                         <div>
                             <dt class="text-xs text-slate-muted">E-mail</dt>
                             <dd class="mt-1 text-sm text-slate-title">
-                                {{ lead.email }}
+                                {{ lead.email|default:"—" }}
                             </dd>
                         </div>
                         <div>
                             <dt class="text-xs text-slate-muted">Telefone</dt>
                             <dd class="mt-1 text-sm text-slate-title">
                                 {{ lead.phone|default:"—" }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Cidade</dt>
+                            <dd class="mt-1 text-sm text-slate-title">
+                                {{ lead.city|default:"—" }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Gasto mensal em energia</dt>
+                            <dd class="mt-1 text-sm text-slate-title">
+                                {% if lead.monthly_energy_cost %}
+                                    R$ {{ lead.monthly_energy_cost }}
+                                {% else %}
+                                    —
+                                {% endif %}
                             </dd>
                         </div>
                         <div>
@@ -75,87 +89,82 @@
                         {% endif %}
                     </dl>
                 </div>
-                {# Histórico de transições #}
-                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Histórico</h2>
-                    {% with logs=lead.statusTransitionLog_set.all %}
-                        {% if logs %}
-                            <ol class="space-y-3">
-                                {% for log in logs %}
-                                    <li class="flex items-center gap-3 text-sm">
-                                        <span class="h-2 w-2 rounded-full bg-solar-500 flex-shrink-0"></span>
-                                        <span class="text-slate-text">{{ log.from_status }} → {{ log.to_status }}</span>
-                                        <span class="ml-auto text-xs text-slate-muted">{{ log.created_at|date:"d/m/Y H:i" }}</span>
+                {# Perfil do cliente (inline editável via HTMX) #}
+                {% include "crm/partials/_client_profile.html" with lead=lead client_profile=client_profile profile_form=profile_form %}
+                {# Atividades — seção completa com formulário e timeline #}
+                {% include "crm/partials/_activity_list.html" %}
+                {# Histórico de transições de status #}
+                <div class="card p-6">
+                    <h2 class="section-title mb-4">Histórico de Status</h2>
+                    <c-transition-log :logs="transition_logs" />
+                </div>
+            </div>
+            {# Coluna lateral: ações de transição + propostas + contrato + metadados #}
+            <div class="space-y-4">
+                <div class="card p-6">
+                    <h2 class="section-title mb-4">Próximas Ações</h2>
+                    <div id="transition-actions" class="space-y-2">{% include "crm/partials/_transition_actions.html" %}</div>
+                </div>
+                {# Bloco de propostas — acesso rápido #}
+                <div class="card p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-muted">Propostas</h3>
+                        <a href="{% url 'sales:proposal-wizard-step1' %}?lead={{ lead.pk }}"
+                           class="inline-flex items-center gap-1 text-xs font-medium text-solar-600 hover:text-solar-700">
+                            {% icon "adicionar_linha" css_class="h-3.5 w-3.5" %}
+                            Nova
+                        </a>
+                    </div>
+                    {% with proposals=lead.proposals.all %}
+                        {% if proposals %}
+                            <ul class="space-y-1.5">
+                                {% for p in proposals %}
+                                    <li>
+                                        <a href="{% url 'sales:proposal-detail' p.pk %}"
+                                           class="flex items-center justify-between rounded-lg px-3 py-2 text-xs hover:bg-slate-bg transition-colors">
+                                            <span class="font-medium text-slate-title">
+                                                {% icon "arquivo_linha" css_class="h-3.5 w-3.5 inline mr-1 text-slate-muted" %}
+                                                {{ p.code|default:p.pk }}
+                                            </span>
+                                            <span class="text-slate-muted">
+                                                {% if p.total_value %}R$ {{ p.total_value|floatformat:"0" }}{% endif %}
+                                            </span>
+                                        </a>
                                     </li>
                                 {% endfor %}
-                            </ol>
+                            </ul>
                         {% else %}
-                            <p class="text-sm text-slate-muted">Nenhuma transição registrada ainda.</p>
+                            <p class="text-xs text-slate-muted">Nenhuma proposta ainda.</p>
+                            <a href="{% url 'sales:proposal-wizard-step1' %}?lead={{ lead.pk }}"
+                               class="btn-primary mt-3 w-full justify-center text-xs py-2">
+                                {% icon "adicionar_linha" css_class="h-3.5 w-3.5" %}
+                                Criar primeira proposta
+                            </a>
                         {% endif %}
                     {% endwith %}
                 </div>
-            </div>
-            {# Ações de transição #}
-            <div class="space-y-4">
-                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Próximas Ações</h2>
-                    <div id="transition-actions" class="space-y-2">
-                        {% if lead.status == "lead" %}
-                            <form hx-post="{% url 'crm:lead-transition' lead.pk 'qualified' %}"
-                                  hx-target="#lead-{{ lead.pk }}-status"
-                                  hx-swap="outerHTML">
-                                {% csrf_token %}
-                                <button type="submit"
-                                        class="w-full rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
-                                    Qualificar Lead
-                                </button>
-                            </form>
-                        {% elif lead.status == "qualified" %}
-                            <form hx-post="{% url 'crm:lead-transition' lead.pk 'proposal_sent' %}"
-                                  hx-target="#transition-actions"
-                                  hx-swap="innerHTML">
-                                {% csrf_token %}
-                                <button type="submit"
-                                        class="w-full rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
-                                    Marcar Proposta Enviada
-                                </button>
-                            </form>
-                        {% elif lead.status == "proposal_sent" %}
-                            <form hx-post="{% url 'crm:lead-transition' lead.pk 'won' %}"
-                                  hx-target="#transition-actions"
-                                  hx-swap="innerHTML">
-                                {% csrf_token %}
-                                <button type="submit"
-                                        class="w-full rounded-lg bg-success px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition">
-                                    Marcar como Ganho
-                                </button>
-                            </form>
-                        {% endif %}
-                        {% if lead.status not in "won,lost" %}
-                            <form hx-post="{% url 'crm:lead-transition' lead.pk 'lost' %}"
-                                  hx-target="#transition-actions"
-                                  hx-swap="innerHTML">
-                                {% csrf_token %}
-                                <input type="text"
-                                       name="reason"
-                                       class="mt-2 w-full rounded-lg border border-slate-border px-3 py-2 text-sm focus:border-solar-500 focus:ring-2 focus:ring-solar-500 focus:outline-none"
-                                       placeholder="Motivo da perda…"
-                                       required>
-                                <button type="submit"
-                                        class="mt-2 w-full rounded-lg border border-danger px-4 py-2 text-sm font-medium text-danger hover:bg-red-50 transition">
-                                    Marcar como Perdido
-                                </button>
-                            </form>
+                {# Bloco de contrato (visível apenas para lead ganho) #}
+                {% if lead.status == "won" %}
+                    <div class="card p-4">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-muted mb-2">Contrato</h3>
+                        {% if lead.contract %}
+                            <a href="{% url 'sales:contract-detail' lead.contract.pk %}"
+                               class="flex items-center gap-2 text-sm text-solar-600 hover:underline">
+                                {% icon "arquivo_linha" css_class="h-4 w-4" %}
+                                Ver contrato #{{ lead.contract.code|default:lead.contract.pk }}
+                            </a>
+                        {% else %}
+                            <a href="{% url 'sales:contract-create' %}?lead={{ lead.pk }}"
+                               class="btn-primary w-full justify-center">
+                                {% icon "adicionar_linha" css_class="h-4 w-4" %}
+                                Criar contrato
+                            </a>
                         {% endif %}
                     </div>
-                </div>
+                {% endif %}
                 {# Metadados #}
-                <div class="rounded-xl border border-slate-border bg-white p-4 shadow-sm text-xs text-slate-muted space-y-1">
-                    <p>Criado em {{ lead.created_at|date:"d/m/Y H:i" }}</p>
-                    <p>Atualizado em {{ lead.updated_at|date:"d/m/Y H:i" }}</p>
-                    {% if lead.created_by %}<p>Por {{ lead.created_by.get_full_name|default:lead.created_by.username }}</p>{% endif %}
-                </div>
+                <c-meta-card :obj="lead" />
             </div>
         </div>
     </div>
-{% endblock %}
+{% endblock content %}

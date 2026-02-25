@@ -1,0 +1,17 @@
+<!-- Botão HTMX de transição: url, label, target (obrigatórios); variant, confirm, icon, swap (opcionais) -->
+<!-- variant: "primary" (padrão) | "success" | "danger" | "secondary" | swap padrão: "outerHTML" -->
+<c-vars variant="primary" confirm="" icon="" swap="outerHTML" />
+{% load icons %}
+<form hx-post="{{ url }}"
+      hx-target="{{ target }}"
+      hx-swap="{{ swap }}"
+      {% if confirm %}hx-confirm="{{ confirm }}"{% endif %}>
+    {% csrf_token %}
+    <button type="submit"
+            class="w-full justify-center {% if variant == 'danger' %}btn-danger {% elif variant == 'success' %}btn-success {% elif variant == 'secondary' %}btn-secondary {% else %}btn-primary {% endif %}">
+        {% if icon %}
+            {% icon icon css_class="h-4 w-4" %}
+        {% endif %}
+        {{ label }}
+    </button>
+</form>

@@ -1,0 +1,76 @@
+{% load icons %}
+<tr class="hover:bg-gray-50" id="product-row-{{ product.pk }}">
+    <td class="px-4 py-3">
+        <a href="{% url 'catalog:product-detail' product.pk %}"
+           class="font-medium text-slate-title hover:text-solar-600 transition">
+            {{ product.brand }} {{ product.model_name }}
+        </a>
+        {% if product.sku %}<p class="text-xs text-slate-muted">{{ product.sku }}</p>{% endif %}
+    </td>
+    <td class="hidden px-4 py-3 text-sm text-slate-text sm:table-cell">{{ product.get_category_display }}</td>
+    <td class="hidden px-4 py-3 text-sm text-slate-text sm:table-cell">{{ product.supplier.name }}</td>
+    <td class="hidden px-4 py-3 text-sm text-slate-text md:table-cell">
+        {% if product.power_w %}
+            {{ product.power_w }}W
+        {% else %}
+            —
+        {% endif %}
+    </td>
+    <td class="px-4 py-3 text-sm text-slate-text">
+        {% if product.cost_price %}
+            R$ {{ product.cost_price|floatformat:2 }}
+        {% else %}
+            —
+        {% endif %}
+    </td>
+    <td class="hidden px-4 py-3 text-sm text-slate-text md:table-cell">
+        {% if product.sale_price %}
+            R$ {{ product.sale_price|floatformat:2 }}
+        {% else %}
+            —
+        {% endif %}
+    </td>
+    <td class="px-4 py-3">
+        {% if product.is_active %}
+            <span class="inline-flex rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">Ativo</span>
+        {% else %}
+            <span class="inline-flex rounded-full bg-slate-border px-2 py-0.5 text-xs font-semibold text-slate-muted">Inativo</span>
+        {% endif %}
+    </td>
+    <td class="px-4 py-3 text-right">
+        <div class="inline-flex items-center gap-2 justify-end">
+            {# Ver detalhe #}
+            <a href="{% url 'catalog:product-detail' product.pk %}"
+               class="text-slate-muted hover:text-info transition"
+               title="Ver detalhes">{% icon "pesquisar" css_class="h-4 w-4" %}</a>
+            {# Editar — rota correta por categoria #}
+            {% if product.category == 'inverter' %}
+                <a href="{% url 'catalog:inverter-update' product.pk %}"
+                   class="text-slate-muted hover:text-solar-600 transition"
+                   title="Editar inversor">{% icon "editar_linha" css_class="h-4 w-4" %}</a>
+            {% elif product.category == 'panel' %}
+                <a href="{% url 'catalog:solarpanel-update' product.pk %}"
+                   class="text-slate-muted hover:text-solar-600 transition"
+                   title="Editar módulo">{% icon "editar_linha" css_class="h-4 w-4" %}</a>
+            {% else %}
+                <a href="{% url 'catalog:product-update' product.pk %}"
+                   class="text-slate-muted hover:text-solar-600 transition"
+                   title="Editar produto">{% icon "editar_linha" css_class="h-4 w-4" %}</a>
+            {% endif %}
+            {# Ativar / Inativar via HTMX #}
+            <button type="button"
+                    hx-post="{% url 'catalog:product-toggle' product.pk %}"
+                    hx-target="#product-row-{{ product.pk }}"
+                    hx-swap="outerHTML"
+                    hx-confirm="{% if product.is_active %}Inativar este produto?{% else %}Ativar este produto?{% endif %}"
+                    class="text-slate-muted transition {% if product.is_active %}hover:text-danger{% else %}hover:text-success{% endif %} cursor-pointer"
+                    title="{% if product.is_active %}Inativar{% else %}Ativar{% endif %}">
+                {% if product.is_active %}
+                    {% icon "excluir_linha" css_class="h-4 w-4" %}
+                {% else %}
+                    {% icon "confirmacao" css_class="h-4 w-4" %}
+                {% endif %}
+            </button>
+        </div>
+    </td>
+</tr>

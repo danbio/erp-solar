@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}Configurações — Nova Proposta{% endblock title %}
+{% block content %}
+<div class="space-y-6">
+    {% url 'sales:proposal-list' as proposal_list_url %}
+    <c-breadcrumb parent_label="Propostas" :parent_url="proposal_list_url" current_label="Nova Proposta" />
+
+    {% include "sales/partials/_wizard_stepper.html" with current_step=current_step proposal=proposal %}
+
+    <div class="card p-6 lg:p-8">
+        <h1 class="text-xl font-bold text-slate-title mb-1">Configurações do Projeto</h1>
+        <p class="text-sm text-slate-text mb-6">Informe os dados do cliente e defina o título do projeto.</p>
+
+        <form method="post" class="space-y-6" novalidate>
+            {% csrf_token %}
+            {{ form.lead }}
+            {% if proposal %}<input type="hidden" name="edit_pk" value="{{ proposal.pk }}">{% endif %}
+
+            {# ── Título do projeto ──────────────────────────────── #}
+            <div>
+                <label for="id_title" class="block text-sm font-medium text-slate-title">
+                    {% icon "arquivo" css_class="inline h-4 w-4 text-slate-text mr-1" %}
+                    Título do projeto
+                </label>
+                {{ form.title }}
+                {% if form.title.errors %}<p class="mt-1 text-xs text-danger">{{ form.title.errors.0 }}</p>{% endif %}
+            </div>
+
+            {# ── Dados do Cliente ───────────────────────────────── #}
+            <div class="border-t border-slate-border pt-6">
+                <h2 class="section-title mb-4">
+                    {% icon "user" css_class="inline h-4 w-4 mr-1" %}
+                    Dados do Cliente
+                </h2>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="id_client_name" class="block text-xs font-medium text-slate-text">
+                            Nome <span class="text-danger">*</span>
+                        </label>
+                        {{ form.client_name }}
+                        {% if form.client_name.errors %}<p class="mt-1 text-xs text-danger">{{ form.client_name.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label for="id_client_email" class="block text-xs font-medium text-slate-text">Email</label>
+                        {{ form.client_email }}
+                    </div>
+                    <div>
+                        <label for="id_client_phone" class="block text-xs font-medium text-slate-text">Telefone</label>
+                        {{ form.client_phone }}
+                    </div>
+                    <div>
+                        <label for="id_client_cpf_cnpj" class="block text-xs font-medium text-slate-text">CPF / CNPJ</label>
+                        {{ form.client_cpf_cnpj }}
+                    </div>
+                </div>
+            </div>
+
+            {# ── Endereço ───────────────────────────────────────── #}
+            <div class="border-t border-slate-border pt-6">
+                <h2 class="section-title mb-4">
+                    {% icon "rede_global" css_class="inline h-4 w-4 mr-1" %}
+                    Endereço da Instalação
+                </h2>
+                <div id="address-fields" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                        <label for="id_client_cep" class="block text-xs font-medium text-slate-text">CEP</label>
+                        {{ form.client_cep }}
+                    </div>
+                    <div>
+                        <label for="id_client_state" class="block text-xs font-medium text-slate-text">UF</label>
+                        {{ form.client_state }}
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="id_client_city" class="block text-xs font-medium text-slate-text">
+                            Cidade <span class="text-danger">*</span>
+                        </label>
+                        {{ form.client_city }}
+                        {% if form.client_city.errors %}<p class="mt-1 text-xs text-danger">{{ form.client_city.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="id_client_street" class="block text-xs font-medium text-slate-text">Rua</label>
+                        {{ form.client_street }}
+                    </div>
+                    <div>
+                        <label for="id_client_number" class="block text-xs font-medium text-slate-text">Número</label>
+                        {{ form.client_number }}
+                    </div>
+                    <div>
+                        <label for="id_client_neighborhood" class="block text-xs font-medium text-slate-text">Bairro</label>
+                        {{ form.client_neighborhood }}
+                    </div>
+                </div>
+            </div>
+
+            {# ── Ações ──────────────────────────────────────────── #}
+            <div class="flex items-center justify-between border-t border-slate-border pt-6">
+                <a href="{% url 'sales:proposal-list' %}" class="btn-secondary">
+                    {% icon "seta_volta" css_class="h-4 w-4" %}
+                    Cancelar
+                </a>
+                <button type="submit" class="btn-primary">
+                    Próximo: Dimensionamento
+                    {% icon "seta_frente" css_class="h-4 w-4" %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock content %}

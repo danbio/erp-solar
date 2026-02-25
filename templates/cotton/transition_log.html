@@ -1,0 +1,21 @@
+<!-- Timeline de transições: logs (queryset/lista), empty_message (opcional) -->
+<c-vars empty_message="Nenhuma transição registrada ainda." />
+{% load filters %}
+{% if logs %}
+    <ol class="space-y-3">
+        {% for log in logs %}
+            <li class="flex items-center gap-3 text-sm">
+                <span class="h-2 w-2 rounded-full bg-solar-500 shrink-0" aria-hidden="true"></span>
+                <span class="font-medium text-slate-title">{{ log.from_status|status_label }}</span>
+                <span class="text-slate-muted" aria-hidden="true">→</span>
+                <span class="font-medium text-solar-600">{{ log.to_status|status_label }}</span>
+                {% if log.user %}
+                    <span class="text-xs text-slate-muted">por {{ log.user.get_full_name|default:log.user.username }}</span>
+                {% endif %}
+                <span class="ml-auto text-xs text-slate-muted shrink-0">{{ log.created_at|date:"d/m/Y H:i" }}</span>
+            </li>
+        {% endfor %}
+    </ol>
+{% else %}
+    <p class="text-sm text-slate-muted">{{ empty_message }}</p>
+{% endif %}

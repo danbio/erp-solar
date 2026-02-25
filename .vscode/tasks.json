@@ -1,0 +1,51 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Tailwind Watch",
+            "type": "shell",
+            "command": ".\\tailwindcss.exe -i static/css/input.css -o static/css/output.css --watch --minify",
+            "isBackground": true,
+            "presentation": {
+                "label": "Tailwind Watch",
+                "group": "dev",
+                "reveal": "always",
+                "panel": "dedicated",
+                "showReuseMessage": false,
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Django",
+            "type": "shell",
+            "command": ".venv\\Scripts\\python.exe manage.py runserver",
+            "isBackground": true,
+            "presentation": {
+                "label": "Django",
+                "group": "dev",
+                "reveal": "always",
+                "panel": "dedicated",
+                "showReuseMessage": false,
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "dev: start",
+            "dependsOn": [
+                "Tailwind Watch",
+                "Django"
+            ],
+            "dependsOrder": "parallel",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "silent"
+            },
+            "problemMatcher": []
+        }
+    ]
+}

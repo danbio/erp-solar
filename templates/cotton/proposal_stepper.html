@@ -1,0 +1,72 @@
+{% comment %}
+Stepper horizontal para o wizard de propostas.
+
+Uso:
+  {% cotton "proposal_stepper" current_step=2 proposal=proposal %}
+
+Props:
+  current_step  — int (1-6) step ativo
+  proposal      — instância de Proposal (para links de steps completados)
+{% endcomment %}
+{% load icons %}
+
+<nav aria-label="Progresso da proposta" class="mb-8">
+  <ol class="flex items-center justify-between gap-2">
+    {% with steps="1:Configurações,2:Dimensionamento,3:Módulos,4:Inversores,5:Solução,6:Valor Total" %}
+    {% for step_def in steps|split:"," %}
+      {% with step_parts=step_def|split:":" step_num=step_def|slice:":1" step_label=step_def|slice:"2:" %}
+        {% if forloop.counter < current_step %}
+          {# ── Completed ── #}
+          <li class="flex flex-1 items-center">
+            {% if proposal and proposal.pk %}
+              <a href="{% if forloop.counter == 1 %}{% url 'sales:proposal-wizard-step1' %}?edit={{ proposal.pk }}{% elif forloop.counter == 2 %}{% url 'sales:proposal-wizard-step2' proposal.pk %}{% elif forloop.counter == 3 %}{% url 'sales:proposal-wizard-step3' proposal.pk %}{% elif forloop.counter == 4 %}{% url 'sales:proposal-wizard-step4' proposal.pk %}{% elif forloop.counter == 5 %}{% url 'sales:proposal-wizard-step5' proposal.pk %}{% elif forloop.counter == 6 %}{% url 'sales:proposal-wizard-step6' proposal.pk %}{% endif %}"
+                 class="group flex items-center gap-2 text-sm font-medium text-success hover:text-solar-600 transition">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success text-white shadow-sm">
+                  {% icon "confirmacao" css_class="h-4 w-4" %}
+                </span>
+                <span class="hidden sm:inline">{{ step_label }}</span>
+              </a>
+            {% else %}
+              <span class="flex items-center gap-2 text-sm font-medium text-success">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success text-white shadow-sm">
+                  {% icon "confirmacao" css_class="h-4 w-4" %}
+                </span>
+                <span class="hidden sm:inline">{{ step_label }}</span>
+              </span>
+            {% endif %}
+            {% if not forloop.last %}
+              <div class="ml-2 h-0.5 flex-1 bg-success"></div>
+            {% endif %}
+          </li>
+        {% elif forloop.counter == current_step %}
+          {# ── Active ── #}
+          <li class="flex flex-1 items-center">
+            <span class="flex items-center gap-2 text-sm font-bold text-solar-500">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-solar-500 bg-white text-solar-500 shadow-md">
+                {{ forloop.counter }}
+              </span>
+              <span class="hidden sm:inline">{{ step_label }}</span>
+            </span>
+            {% if not forloop.last %}
+              <div class="ml-2 h-0.5 flex-1 bg-slate-border"></div>
+            {% endif %}
+          </li>
+        {% else %}
+          {# ── Pending ── #}
+          <li class="flex flex-1 items-center">
+            <span class="flex items-center gap-2 text-sm text-slate-muted">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-border bg-white text-slate-muted">
+                {{ forloop.counter }}
+              </span>
+              <span class="hidden sm:inline">{{ step_label }}</span>
+            </span>
+            {% if not forloop.last %}
+              <div class="ml-2 h-0.5 flex-1 bg-slate-border"></div>
+            {% endif %}
+          </li>
+        {% endif %}
+      {% endwith %}
+    {% endfor %}
+    {% endwith %}
+  </ol>
+</nav>

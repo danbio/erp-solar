@@ -1,4 +1,5 @@
 from django import forms
+from django.db.models import Q
 from django.utils import timezone
 
 from .models import Invoice, PaymentEntry
@@ -13,7 +14,15 @@ INPUT_CSS = (
 class InvoiceForm(forms.ModelForm):
     class Meta:
         model = Invoice
-        fields = ["contract", "description", "value", "due_date", "is_entry", "notes"]
+        fields = [
+            "contract",
+            "description",
+            "value",
+            "due_date",
+            "is_entry",
+            "is_complement",
+            "notes",
+        ]
         widgets = {
             "contract": forms.Select(attrs={"class": INPUT_CSS}),
             "description": forms.TextInput(
@@ -47,11 +56,11 @@ class PaymentEntryForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Apenas faturas de entrada não pagas
+        # Faturas de entrada OU complemento não pagas
         from .models import Invoice
 
-        self.fields["invoice"].queryset = Invoice.objects.filter(
-            is_entry=True,
+        self.fields["invoice"].queryset = Invoice.objects.filter(  # type: ignore[attr-defined]
+            Q(is_entry=True) | Q(is_complement=True),
             status__in=[
                 Invoice.Status.DRAFT,
                 Invoice.Status.SENT,

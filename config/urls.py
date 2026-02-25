@@ -11,9 +11,11 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("users/", include("apps.users.urls")),
     path("crm/", include("apps.crm.urls")),
+    path("catalogo/", include("apps.catalog.urls")),
     path("vendas/", include("apps.sales.urls")),
     path("faturamento/", include("apps.billing.urls")),
     path("instalacao/", include("apps.installation.urls")),
+    path("estoque/", include("apps.inventory.urls")),
     path("", include("apps.core.urls")),
 ]
 

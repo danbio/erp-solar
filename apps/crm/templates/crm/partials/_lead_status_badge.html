@@ -1,13 +1,13 @@
 {% with status=lead.status %}
     {% if status == "lead" %}
-        <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">Lead</span>
+        <span class="badge badge-neutral">Lead</span>
     {% elif status == "qualified" %}
-        <span class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">Qualificado</span>
+        <span class="badge badge-info">Qualificado</span>
     {% elif status == "proposal_sent" %}
-        <span class="inline-flex items-center rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">Proposta Enviada</span>
+        <span class="badge badge-warning">Proposta Enviada</span>
     {% elif status == "won" %}
-        <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Ganho</span>
+        <span class="badge badge-success">Ganho</span>
     {% elif status == "lost" %}
-        <span class="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">Perdido</span>
+        <span class="badge badge-danger">Perdido</span>
     {% endif %}
 {% endwith %}

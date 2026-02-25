@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    Reservas de Estoque
+{% endblock title %}
+{% block content %}
+    <div class="space-y-6">
+        {% url 'inventory:dashboard' as dashboard_url %}
+        <c-page-header title="Reservas de Estoque" subtitle="Equipamentos reservados para contratos ativos." :cta_url="dashboard_url" cta_label="← Estoque" />
+        <c-filter-pills :choices="status_choices" :current="current_status" />
+        <div class="overflow-hidden rounded-xl border border-slate-border bg-white shadow-sm">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Contrato</th>
+                        <th class="hidden px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 md:table-cell">
+                            Cliente
+                        </th>
+                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Produto</th>
+                        <th class="hidden px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 md:table-cell">
+                            Reservado
+                        </th>
+                        <th class="hidden px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 md:table-cell">
+                            Expedido
+                        </th>
+                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for res in reservations %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-3">
+                                <a href="{% url 'sales:contract-detail' res.contract.pk %}"
+                                   class="font-medium text-solar-600 hover:underline">{{ res.contract.code }}</a>
+                            </td>
+                            <td class="hidden px-4 py-3 text-sm text-slate-text md:table-cell">{{ res.contract.lead.name }}</td>
+                            <td class="px-4 py-3">
+                                <a href="{% url 'inventory:stock-item-detail' res.stock_item.pk %}"
+                                   class="text-sm text-slate-title hover:text-solar-600">{{ res.stock_item.product }}</a>
+                            </td>
+                            <td class="hidden px-4 py-3 text-right text-sm font-medium text-slate-title md:table-cell">
+                                {{ res.quantity_reserved }}
+                            </td>
+                            <td class="hidden px-4 py-3 text-right text-sm text-slate-text md:table-cell">{{ res.quantity_dispatched }}</td>
+                            <td class="px-4 py-3">
+                                {% if res.status == "active" %}
+                                    <span class="badge {% if res.is_confirmed %}badge-success{% else %}badge-info{% endif %}">
+                                        {% if res.is_confirmed %}
+                                            Confirmada
+                                        {% else %}
+                                            Ativa
+                                        {% endif %}
+                                    </span>
+                                {% elif res.status == "dispatched" %}
+                                    <span class="badge badge-teal">Expedida</span>
+                                {% elif res.status == "partial" %}
+                                    <span class="badge badge-warning">Parcial</span>
+                                {% elif res.status == "cancelled" %}
+                                    <span class="badge badge-danger">Cancelada</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-4 py-12 text-center text-sm text-slate-muted">Nenhuma reserva encontrada.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <c-pagination :page_obj="page_obj" />
+    </div>
+{% endblock content %}

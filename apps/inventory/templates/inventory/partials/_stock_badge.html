@@ -1,0 +1,15 @@
+{# Partial: badge de disponibilidade de um StockItem #}
+{# Uso: {% include "inventory/partials/_stock_badge.html" with stock_item=item only %} #}
+{% if stock_item.is_negative %}
+    <span class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">
+        ⚠ {{ stock_item.quantity_available }} (negativo)
+    </span>
+{% elif stock_item.is_below_minimum %}
+    <span class="inline-flex items-center gap-1 rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-semibold text-yellow-800">
+        ↓ {{ stock_item.quantity_available }} (baixo)
+    </span>
+{% else %}
+    <span class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-800">
+        ✓ {{ stock_item.quantity_available }}
+    </span>
+{% endif %}

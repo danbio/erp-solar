@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}Módulos — {{ proposal.code }}{% endblock title %}
+{% block content %}
+<div class="space-y-6">
+    {% url 'sales:proposal-list' as proposal_list_url %}
+    <c-breadcrumb parent_label="Propostas" :parent_url="proposal_list_url" current_label="Módulos" />
+
+    {% include "sales/partials/_wizard_stepper.html" with current_step=current_step proposal=proposal %}
+
+    <form method="post" id="step3-form" class="space-y-6" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="selected_panel" id="id_selected_panel"
+               value="{{ form.selected_panel.value|default:'' }}">
+        <input type="hidden" name="panel_quantity" id="id_panel_quantity"
+               value="{{ form.panel_quantity.value|default:'0' }}">
+
+        <div class="card p-6 lg:p-8">
+            <h1 class="text-xl font-bold text-slate-title mb-1">Selecione o Módulo Solar</h1>
+            <p class="text-sm text-slate-text mb-6">
+                Potência desejada: <strong class="text-solar-500">{{ proposal.system_kwp }} kWp</strong>
+                — Escolha o módulo e a quantidade será sugerida automaticamente.
+            </p>
+
+            {% if form.errors %}
+            <div class="mb-4 rounded-md bg-danger/10 px-4 py-3 text-sm text-danger">
+                {% for field, errors in form.errors.items %}
+                    {% for error in errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {# ── Cards de módulos ──────────────────────────────── #}
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {% for panel in panels %}
+                <label class="panel-card group relative cursor-pointer rounded-xl border-2 p-5 transition
+                              hover:border-solar-300 hover:shadow-md
+                              {% if current_panel_item and current_panel_item.product_id == panel.pk %}
+                              border-solar-500 bg-solar-500/5 ring-2 ring-solar-500/30
+                              {% else %}
+                              border-slate-border bg-white
+                              {% endif %}"
+                       data-panel-id="{{ panel.pk }}"
+                       data-panel-power="{{ panel.power_w }}"
+                       data-panel-price="{{ panel.get_sale_price }}"
+                       data-suggested-qty="{{ suggested_qty|default_if_none:'' }}">
+
+                    <input type="radio" name="panel_radio" value="{{ panel.pk }}"
+                           class="sr-only peer"
+                           {% if current_panel_item and current_panel_item.product_id == panel.pk %}checked{% endif %}
+                           onchange="selectPanel(this)">
+
+                    {# Badge de selecionado #}
+                    <div class="absolute top-3 right-3 hidden peer-checked:flex">
+                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-solar-500 text-white">
+                            {% icon "confirmacao" css_class="h-4 w-4" %}
+                        </span>
+                    </div>
+
+                    {# Conteúdo do card #}
+                    <div class="mb-3 flex items-center gap-3">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-solar-500/10 text-solar-500">
+                            {% icon "dashboard" css_class="h-5 w-5" %}
+                        </span>
+                        <div>
+                            <p class="text-sm font-bold text-slate-title">{{ panel.brand }}</p>
+                            <p class="text-xs text-slate-text">{{ panel.model_name }}</p>
+                        </div>
+                    </div>
+
+                    {# Especificações #}
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="rounded-md bg-slate-bg px-2 py-1.5">
+                            <span class="text-slate-muted">Potência</span>
+                            <p class="font-semibold text-slate-title">{{ panel.power_w }}W</p>
+                        </div>
+                        {% if panel.cell_type %}
+                        <div class="rounded-md bg-slate-bg px-2 py-1.5">
+                            <span class="text-slate-muted">Célula</span>
+                            <p class="font-semibold text-slate-title">{{ panel.get_cell_type_display }}</p>
+                        </div>
+                        {% endif %}
+                        {% if panel.dimensions_mm %}
+                        <div class="rounded-md bg-slate-bg px-2 py-1.5">
+                            <span class="text-slate-muted">Dimensões</span>
+                            <p class="font-semibold text-slate-title text-[10px]">{{ panel.dimensions_mm }}</p>
+                        </div>
+                        {% endif %}
+                        {% if panel.weight_kg %}
+                        <div class="rounded-md bg-slate-bg px-2 py-1.5">
+                            <span class="text-slate-muted">Peso</span>
+                            <p class="font-semibold text-slate-title">{{ panel.weight_kg }}kg</p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {# Preço e quantidade sugerida #}
+                    <div class="mt-3 flex items-center justify-between border-t border-slate-border pt-3">
+                        <span class="text-sm font-bold text-solar-600">R$ {{ panel.get_sale_price }}</span>
+                        {% with qty=suggested_qty|default_if_none:"" %}
+                        <span class="text-xs text-slate-text">
+                            Sugerido: <strong id="sug-{{ panel.pk }}">
+                                {% for pk, q in suggested_qty.items %}
+                                    {% if pk == panel.pk %}{{ q }}{% endif %}
+                                {% endfor %}
+                            </strong> un.
+                        </span>
+                        {% endwith %}
+                    </div>
+                </label>
+                {% empty %}
+                <div class="col-span-full py-12 text-center text-slate-muted">
+                    {% icon "alerta_linha" css_class="mx-auto h-8 w-8 mb-2" %}
+                    <p>Nenhum módulo ativo no catálogo.</p>
+                    <a href="{% url 'catalog:product-list' %}" class="btn-secondary mt-4">Ir ao Catálogo</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {# ── Painel selecionado — detalhes e quantidade ──── #}
+        <div id="panel-detail" class="card p-6 {% if not current_panel_item %}hidden{% endif %}">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="section-title mb-1">Módulo Selecionado</h2>
+                    <p id="panel-detail-name" class="text-sm font-semibold text-slate-title">
+                        {% if current_panel_item %}{{ current_panel_item.product.brand }} — {{ current_panel_item.product.model_name }}{% endif %}
+                    </p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <label class="text-xs font-medium text-slate-text">Quantidade:</label>
+                    <div class="flex items-center rounded-lg border border-slate-border">
+                        <button type="button" onclick="adjustQty(-1)"
+                                class="px-3 py-2 text-slate-text hover:text-solar-500 transition">−</button>
+                        <input type="number" id="qty-display" min="1" value="{{ form.panel_quantity.value|default:'1' }}"
+                               class="w-16 border-x border-slate-border py-2 text-center text-sm font-semibold text-slate-title focus:outline-none"
+                               onchange="updateQty(this.value)">
+                        <button type="button" onclick="adjustQty(1)"
+                                class="px-3 py-2 text-slate-text hover:text-solar-500 transition">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# ── Configuração de instalação ──────────────────── #}
+        <div class="card p-6">
+            <h2 class="section-title mb-4">
+                {% icon "configuracao" css_class="inline h-4 w-4 text-slate-muted" %}
+                Configuração de Instalação
+            </h2>
+            <div class="grid gap-4 sm:grid-cols-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-text mb-1">Orientação dos módulos</label>
+                    {{ form.panel_layout }}
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-text mb-1">Fileiras</label>
+                    {{ form.panel_rows }}
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-text mb-1">Tipo de telhado</label>
+                    {{ form.roof_type }}
+                </div>
+            </div>
+        </div>
+
+        {# ── Ações ──────────────────────────────────────────── #}
+        <div class="flex items-center justify-between border-t border-slate-border pt-6">
+            <a href="{% url 'sales:proposal-wizard-step2' proposal.pk %}" class="btn-secondary">
+                {% icon "seta_volta" css_class="h-4 w-4" %}
+                Voltar
+            </a>
+            <button type="submit" class="btn-primary">
+                Próximo: Inversores
+                {% icon "seta_frente" css_class="h-4 w-4" %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+function selectPanel(radio) {
+    const card = radio.closest('.panel-card');
+    const panelId = card.dataset.panelId;
+    const power = parseInt(card.dataset.panelPower);
+
+    // Update hidden fields
+    document.getElementById('id_selected_panel').value = panelId;
+
+    // Find suggested qty for this panel
+    const sugEl = document.getElementById('sug-' + panelId);
+    const sugQty = sugEl ? parseInt(sugEl.textContent.trim()) || 1 : 1;
+    document.getElementById('id_panel_quantity').value = sugQty;
+    document.getElementById('qty-display').value = sugQty;
+
+    // Update detail panel
+    const detailName = card.querySelector('.text-sm.font-bold').textContent +
+        ' — ' + card.querySelector('.text-xs.text-slate-text').textContent;
+    document.getElementById('panel-detail-name').textContent = detailName;
+    document.getElementById('panel-detail').classList.remove('hidden');
+
+    // Visual selection
+    document.querySelectorAll('.panel-card').forEach(c => {
+        c.classList.remove('border-solar-500', 'bg-solar-500/5', 'ring-2', 'ring-solar-500/30');
+        c.classList.add('border-slate-border', 'bg-white');
+    });
+    card.classList.remove('border-slate-border', 'bg-white');
+    card.classList.add('border-solar-500', 'bg-solar-500/5', 'ring-2', 'ring-solar-500/30');
+}
+
+function adjustQty(delta) {
+    const display = document.getElementById('qty-display');
+    let val = parseInt(display.value) + delta;
+    if (val < 1) val = 1;
+    display.value = val;
+    document.getElementById('id_panel_quantity').value = val;
+}
+
+function updateQty(val) {
+    val = parseInt(val);
+    if (val < 1) val = 1;
+    document.getElementById('id_panel_quantity').value = val;
+}
+</script>
+{% endblock content %}

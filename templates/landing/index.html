@@ -1,0 +1,552 @@
+{% load static icons %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Energia Solar em Tocantins — Pare de pagar caro pela sua energia</title>
+        <meta name="description"
+              content="Você paga R$ 1,25 por kWh. Veja quanto sua família, empresa ou propriedade rural pode economizar com energia solar no Tocantins.">
+        <meta name="keywords"
+              content="energia solar, Gurupi, Alvorada, Porto Nacional, Alianca do Tocantins, Formoso do Araguaia, painéis solares, economia energia, sustentabilidade, tarifa elétrica">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap"
+              rel="stylesheet">
+        <link rel="stylesheet" href="{% static 'css/output.css' %}">
+        <meta name="htmx-config" content='{"defaultSettleDelay": 0}'>
+    </head>
+    <body class="font-sans bg-white text-slate-title"
+          hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+        <!-- ═══ NAVBAR ══════════════════════════════════════════════════════════ -->
+        <nav class="sticky top-0 z-50 bg-white border-b border-slate-border shadow-sm">
+            <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center">
+                    <img src="{% static 'images/logo.png' %}"
+                         alt="Optimus Solar"
+                         height="32"
+                         width="32"
+                         class="h-8 w-auto">
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'users:login' %}"
+                       class="text-xs font-medium text-slate-muted hover:text-slate-title transition px-3 py-1.5 rounded border border-slate-border hover:border-slate-text">
+                        Área Optimus
+                    </a>
+                    <a href="#simulacao" class="btn-primary text-sm py-2 px-4">
+                        {% icon "adicionar_linha" css_class="h-4 w-4" %}
+                        Simule grátis
+                    </a>
+                </div>
+            </div>
+        </nav>
+        <!-- ═══ HERO ════════════════════════════════════════════════════════════ -->
+        <section class="bg-slate-title py-20 px-4 overflow-hidden">
+            <div class="max-w-4xl mx-auto">
+                <p class="text-solar-300 font-semibold text-sm tracking-widest uppercase mb-5 animate-fade-up">
+                    Tocantins · Goiás · Pará
+                </p>
+                <h1 class="text-4xl lg:text-6xl font-black leading-tight text-white mb-5 animate-fade-up-1">
+                    Você paga
+                    <br>
+                    <span class="text-solar-300">R$&nbsp;1,25 por kWh.</span>
+                    <br>
+                    Quem tem solar
+                    <br>
+                    paga <span class="text-solar-300">R$&nbsp;0,15 por kWh.</span>
+                </h1>
+                <p class="text-lg text-slate-muted max-w-2xl mb-8 animate-fade-up-2 leading-relaxed">
+                    Não é desconto da fatura. É o seu dinheiro parando de ir embora.
+                    <br>
+                    Cada mês sem solar é mais um mês financiando a concessionária.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-3 animate-fade-up-3">
+                    <a href="#simulacao"
+                       class="bg-solar-500 hover:bg-solar-600 text-white font-bold px-8 py-4 rounded text-lg inline-flex items-center gap-2 transition">
+                        Ver quanto posso economizar
+                        <svg width="20"
+                             height="20"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2.5">
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                        </svg>
+                    </a>
+                    <a href="#calculadora"
+                       class="border border-slate-border text-slate-muted hover:text-white hover:border-slate-muted font-semibold px-6 py-4 rounded inline-flex items-center gap-2 transition text-base">
+                        Calcular agora
+                    </a>
+                </div>
+                <p class="text-slate-muted text-sm mt-5 animate-fade-up-3 opacity-80">
+                    Proposta gratuita · Sem compromisso · Sem vendedor chato · Resposta em até 48 h
+                </p>
+            </div>
+        </section>
+        <!-- ═══ BARRA DE CONFIANÇA ═══════════════════════════════════════════════ -->
+        <div class="bg-solar-500 text-white py-3 px-4">
+            <div class="max-w-5xl mx-auto flex flex-wrap justify-center gap-x-10 gap-y-1 text-sm font-medium">
+                <span class="flex items-center gap-1.5">{% icon "confirmacao" css_class="h-4 w-4" %} Instalações homologadas pela distribuidora</span>
+                <span class="flex items-center gap-1.5">{% icon "confirmacao" css_class="h-4 w-4" %} Garantia de geração por escrito</span>
+                <span class="flex items-center gap-1.5">{% icon "confirmacao" css_class="h-4 w-4" %} Atendimento local em Gurupi</span>
+            </div>
+        </div>
+        <!-- ═══ CALCULADORA ═══════════════════════════════════════════════════════ -->
+        <section class="py-20 px-4 bg-white" id="calculadora">
+            <div class="max-w-2xl mx-auto text-center">
+                <p class="text-solar-500 font-semibold text-xs tracking-widest uppercase mb-2 reveal">Simulador Rápido</p>
+                <h2 class="text-3xl lg:text-4xl font-black text-slate-title mb-3 reveal">Quanto está indo embora todo mês?</h2>
+                <p class="text-slate-text mb-10 reveal">
+                    Insira sua conta média. Os números abaixo são reais, baseados na tarifa atual em Gurupi.
+                </p>
+                <div class="card p-6 lg:p-8 reveal text-left">
+                    <label class="block text-sm font-semibold text-slate-title mb-2">Conta de luz média mensal (R$)</label>
+                    <input type="number"
+                           id="calc_input"
+                           inputmode="decimal"
+                           placeholder="ex: 480"
+                           min="0"
+                           class="w-full border border-slate-border rounded px-4 py-3 text-3xl font-black text-slate-title placeholder:text-slate-muted focus:outline-none focus:ring-2 focus:ring-solar-500 focus:border-solar-500 transition mb-6">
+                    <div class="grid grid-cols-3 gap-3 mb-4">
+                        <div class="bg-slate-bg rounded p-4 text-center">
+                            <p class="text-xs text-slate-text mb-1 font-medium">Economia/mês</p>
+                            <p class="text-xl lg:text-2xl font-black text-solar-500" id="eco_mensal">—</p>
+                        </div>
+                        <div class="bg-slate-bg rounded p-4 text-center">
+                            <p class="text-xs text-slate-text mb-1 font-medium">Economia/ano</p>
+                            <p class="text-xl lg:text-2xl font-black text-solar-500" id="eco_anual">—</p>
+                        </div>
+                        <div class="bg-slate-bg rounded p-4 text-center">
+                            <p class="text-xs text-slate-text mb-1 font-medium">Em 5 anos</p>
+                            <p class="text-xl lg:text-2xl font-black text-solar-500" id="eco_5anos">—</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-muted mb-5">
+                        * Tarifa local: R$ 1,25/kWh - Taxa mínima de rede (~R$ 60/mês) mantida - Valor estimado
+                    </p>
+                    <a href="#simulacao"
+                       class="w-full bg-solar-500 hover:bg-solar-600 text-white font-bold py-3.5 px-6 rounded transition inline-flex items-center justify-center gap-2">
+                        Quero minha proposta personalizada grátis
+                        <svg width="18"
+                             height="18"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2.5">
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+        <!-- ═══ O CALOR — SEÇÃO DOR ══════════════════════════════════════════════ -->
+        <section class="py-20 px-4 bg-amber-50">
+            <div class="max-w-4xl mx-auto">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <p class="text-amber-600 font-semibold text-xs tracking-widest uppercase mb-3 reveal">O elefante na sala</p>
+                        <h2 class="text-3xl lg:text-4xl font-black text-slate-title mb-5 reveal leading-snug">
+                            No Tocantins, calor não é notícia.
+                            <br>
+                            <span class="text-amber-600">A conta que ele gera, é.</span>
+                        </h2>
+                        <div class="space-y-4 text-slate-text reveal leading-relaxed">
+                            <p>
+                                Com picos de 42°C no verão, o ar-condicionado vira necessidade — não luxo.
+                                O resultado aparece na fatura: a maioria das famílias gastam entre <strong class="text-slate-title">R$ 300 e R$ 1200 por mês</strong> só de energia elétrica.
+                            </p>
+                            <p>
+                                E a cada revisão tarifária da ANEEL, o R$ 1,25/kWh sobe mais.
+                                A concessionária reajusta. Você paga.
+                            </p>
+                            <p class="font-semibold text-slate-title">
+                                Com solar, seu custo de geração congela. A tarifa pode subir o quanto quiser — você já pagou o sistema.
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Gráfico visual de calor -->
+                    <div class="flex items-end justify-center gap-4 h-48 reveal">
+                        <div class="flex flex-col items-center gap-2">
+                            <span class="text-xs font-bold text-slate-text">Sem solar</span>
+                            <div class="w-16 bg-amber-100 rounded-t overflow-hidden h-40 flex items-end">
+                                <div class="heat-bar w-full bg-linear-to-t from-red-500 to-amber-400 rounded-t h-[72%]"></div>
+                            </div>
+                            <span class="text-sm font-black text-red-500">R$ 560</span>
+                            <span class="text-xs text-slate-muted">média/mês</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-2">
+                            <span class="text-xs font-bold text-slate-text">Com solar</span>
+                            <div class="w-16 bg-slate-light rounded-t overflow-hidden h-40 flex items-end">
+                                <div class="w-full bg-solar-500 rounded-t h-[11%]"></div>
+                            </div>
+                            <span class="text-sm font-black text-solar-500">R$ 60</span>
+                            <span class="text-xs text-slate-muted">média/mês</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- ═══ NÚMEROS REAIS ════════════════════════════════════════════════════ -->
+        <section class="py-20 px-4 bg-white">
+            <div class="max-w-4xl mx-auto">
+                <p class="text-solar-500 font-semibold text-xs tracking-widest uppercase mb-2 text-center reveal">
+                    Resultados reais na região
+                </p>
+                <h2 class="text-3xl font-black text-slate-title mb-12 text-center reveal">O que os números dizem</h2>
+                <div class="grid sm:grid-cols-3 gap-6">
+                    <div class="card p-6 text-center reveal">
+                        <p class="text-4xl font-black text-solar-500 mb-1 animate-pulse-soft">85%</p>
+                        <p class="font-semibold text-slate-title mb-2">de redução na conta</p>
+                        <p class="text-sm text-slate-text">Média das instalações em clima quente do Tocantins</p>
+                    </div>
+                    <div class="card p-6 text-center reveal">
+                        <p class="text-4xl font-black text-solar-500 mb-1">~5 anos</p>
+                        <p class="font-semibold text-slate-title mb-2">de payback médio</p>
+                        <p class="text-sm text-slate-text">Depois disso, 20+ anos gerando energia praticamente de graça</p>
+                    </div>
+                    <div class="card p-6 text-center reveal">
+                        <p class="text-4xl font-black text-solar-500 mb-1">+8%</p>
+                        <p class="font-semibold text-slate-title mb-2">de valorização do imóvel</p>
+                        <p class="text-sm text-slate-text">Segundo dados do mercado imobiliário nacional (FGV)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- ═══ PARA QUEM É ══════════════════════════════════════════════════════ -->
+        <section class="py-20 px-4 bg-slate-bg">
+            <div class="max-w-4xl mx-auto">
+                <p class="text-solar-500 font-semibold text-xs tracking-widest uppercase mb-2 text-center reveal">
+                    Pra quem faz sentido
+                </p>
+                <h2 class="text-3xl font-black text-slate-title mb-12 text-center reveal">Não importa o tamanho do consumo</h2>
+                <div class="grid sm:grid-cols-3 gap-6">
+                    <!-- Chefe de família -->
+                    <div class="bg-white card p-6 reveal">
+                        <div class="w-12 h-12 rounded-full bg-solar-500 bg-opacity-10 flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6 text-solar-500"
+                                 fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor"
+                                 stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9.75L12 3l9 6.75V20.25a.75.75 0 01-.75.75H15v-5.25a.75.75 0 00-.75-.75h-4.5a.75.75 0 00-.75.75V21H3.75a.75.75 0 01-.75-.75V9.75z" />
+                            </svg>
+                        </div>
+                        <h3 class="font-bold text-slate-title mb-2">Chefe de família</h3>
+                        <p class="text-slate-text text-sm leading-relaxed">
+                            Você passa calor, liga o ar, e ainda vê a conta chegar absurda. Família não precisa escolher entre conforto e dinheiro no fim do mês. Com solar, os dois coexistem.
+                        </p>
+                    </div>
+                    <!-- Gestor de empresa -->
+                    <div class="bg-white card p-6 reveal">
+                        <div class="w-12 h-12 rounded-full bg-solar-500 bg-opacity-10 flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6 text-solar-500"
+                                 fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor"
+                                 stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+                            </svg>
+                        </div>
+                        <h3 class="font-bold text-slate-title mb-2">Gestor de empresa</h3>
+                        <p class="text-slate-text text-sm leading-relaxed">
+                            Energia é o único custo fixo que você pode eliminar para sempre. Enquanto concorrentes pagam a tarifa cheia, sua margem cresce. Solar é vantagem competitiva com nota fiscal.
+                        </p>
+                    </div>
+                    <!-- Produtor rural -->
+                    <div class="bg-white card p-6 reveal">
+                        <div class="w-12 h-12 rounded-full bg-solar-500 bg-opacity-10 flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6 text-solar-500"
+                                 fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor"
+                                 stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-1.2 5.4-5 8.4-9 9 3 4 7.2 5.4 9 9 1.8-3.6 6-5 9-9-4-.6-7.8-3.6-9-9z" />
+                            </svg>
+                        </div>
+                        <h3 class="font-bold text-slate-title mb-2">Produtor rural</h3>
+                        <p class="text-slate-text text-sm leading-relaxed">
+                            Bomba d'água, irrigação, câmara fria, ordenha, iluminação. Campo tem alto consumo — e muito sol. Tocantins tem irradiação solar entre as maiores do Brasil. A conta fecha rápido.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- ═══ COMO FUNCIONA ════════════════════════════════════════════════════ -->
+        <section class="py-20 px-4 bg-white">
+            <div class="max-w-3xl mx-auto">
+                <p class="text-solar-500 font-semibold text-xs tracking-widest uppercase mb-2 text-center reveal">Simples assim</p>
+                <h2 class="text-3xl font-black text-slate-title mb-12 text-center reveal">Como funciona</h2>
+                <div class="space-y-6">
+                    <div class="flex gap-5 items-start reveal">
+                        <div class="shrink-0 w-10 h-10 rounded-full bg-solar-500 text-white font-black flex items-center justify-center text-lg">
+                            1
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-title mb-1">Você envia o seu consumo</h3>
+                            <p class="text-slate-text text-sm leading-relaxed">
+                                Nos conte o gasto médio mensal e o endereço de instalação. Em até 48 horas nossa equipe local prepara uma simulação personalizada para você.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex gap-5 items-start reveal">
+                        <div class="shrink-0 w-10 h-10 rounded-full bg-solar-500 text-white font-black flex items-center justify-center text-lg">
+                            2
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-title mb-1">Recebe a proposta e decide</h3>
+                            <p class="text-slate-text text-sm leading-relaxed">
+                                Você vê exatamente quanto vai economizar, o valor do investimento e o tempo de retorno. Sem letra miúda, sem pressão.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex gap-5 items-start reveal">
+                        <div class="shrink-0 w-10 h-10 rounded-full bg-solar-500 text-white font-black flex items-center justify-center text-lg">
+                            3
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-title mb-1">A gente instala e homologa</h3>
+                            <p class="text-slate-text text-sm leading-relaxed">
+                                Engenharia, instalação e processo junto à distribuidora (ENERGISA). Você começa a economizar já no primeiro ciclo de faturamento após a conexão.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- ═══ FORMULÁRIO DE CAPTURA ════════════════════════════════════════════ -->
+        <section class="py-20 px-4 bg-slate-title" id="simulacao">
+            <div class="max-w-lg mx-auto">
+                <p class="text-solar-300 font-semibold text-xs tracking-widest uppercase mb-2 text-center animate-fade-up">
+                    Proposta gratuita
+                </p>
+                <h2 class="text-3xl font-black text-white mb-3 text-center animate-fade-up-1">Me mostra os números.</h2>
+                <p class="text-slate-muted text-center mb-8 animate-fade-up-2 text-sm leading-relaxed">
+                    Preencha abaixo. Nossa equipe entrará em contato em até 48 horas com uma simulação personalizada para o seu Gerador Fotovoltaico.
+                </p>
+                <div class="card bg-white p-6 lg:p-8 animate-fade-up-2"
+                     id="capture-form-area">
+                    <form hx-post="{% url 'core:landing' %}"
+                          hx-target="#capture-form-area"
+                          hx-swap="innerHTML"
+                          hx-indicator="#form-loader"
+                          class="space-y-4"
+                          id="lp-capture-form">
+                        {% csrf_token %}
+                        <div>
+                            <label for="lp_name"
+                                   class="block text-sm font-semibold text-slate-title mb-1">
+                                Seu nome <span class="text-danger">*</span>
+                            </label>
+                            <input id="lp_name"
+                                   type="text"
+                                   name="name"
+                                   autocomplete="name"
+                                   data-capitalize="true"
+                                   placeholder="Como prefere ser chamado"
+                                   class="w-full border border-slate-border rounded px-4 py-3 text-slate-title placeholder:text-slate-muted focus:outline-none focus:ring-2 focus:ring-solar-500 focus:border-solar-500 transition">
+                        </div>
+                        <div>
+                            <label for="lp_phone"
+                                   class="block text-sm font-semibold text-slate-title mb-1">
+                                WhatsApp (com DDD) <span class="text-danger">*</span>
+                            </label>
+                            <input id="lp_phone"
+                                   type="tel"
+                                   name="phone"
+                                   autocomplete="tel"
+                                   inputmode="tel"
+                                   data-phone-mask="true"
+                                   placeholder="(64) 9 9999-9999"
+                                   class="w-full border border-slate-border rounded px-4 py-3 text-slate-title placeholder:text-slate-muted focus:outline-none focus:ring-2 focus:ring-solar-500 focus:border-solar-500 transition">
+                        </div>
+                        <div>
+                            <label for="lp_email"
+                                   class="block text-sm font-semibold text-slate-title mb-1">
+                                E-mail
+                                <span class="text-xs font-normal text-slate-muted">(opcional — para receber sua simulação)</span>
+                            </label>
+                            <input id="lp_email"
+                                   type="email"
+                                   name="email"
+                                   autocomplete="email"
+                                   inputmode="email"
+                                   placeholder="seu@email.com"
+                                   class="w-full border border-slate-border rounded px-4 py-3 text-slate-title placeholder:text-slate-muted focus:outline-none focus:ring-2 focus:ring-solar-500 focus:border-solar-500 transition">
+                        </div>
+                        <div>
+                            <label for="lp_energy"
+                                   class="block text-sm font-semibold text-slate-title mb-1">
+                                Seu maior gasto mensal em energia (R$)
+                            </label>
+                            <input id="lp_energy"
+                                   type="number"
+                                   name="monthly_energy_cost"
+                                   inputmode="decimal"
+                                   min="0"
+                                   placeholder="ex: 480  (ou deixe em branco)"
+                                   class="w-full border border-slate-border rounded px-4 py-3 text-slate-title placeholder:text-slate-muted focus:outline-none focus:ring-2 focus:ring-solar-500 focus:border-solar-500 transition">
+                            <p class="text-xs text-slate-muted mt-1">O valor de uma de suas últimas faturas de energia elétrica.</p>
+                        </div>
+                        {# ── Seção de endereço — opcional, desbloqueia qualificação ── #}
+                        <div class="border-t border-slate-border/30 pt-4">
+                            <p class="text-xs font-semibold text-slate-title mb-1 flex items-center gap-1.5">
+                                <svg class="h-3.5 w-3.5 text-solar-500"
+                                     viewBox="0 0 20 20"
+                                     fill="currentColor">
+                                    <path fill-rule="evenodd" d="M9.69 18.933l.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 00.281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 103 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 002.273 1.765 11.842 11.842 0 00.976.544l.062.029zm1.44-13.056a1 1 0 10-2.26.177l.533 6.016H7.5a.5.5 0 000 1h5a.5.5 0 000-1h-1.902l.533-6.016z" clip-rule="evenodd" />
+                                </svg>
+                                Endereço da instalação
+                                <span class="font-normal text-slate-muted">(opcional)</span>
+                            </p>
+                            <p id="lp-qualify-hint" class="text-xs text-solar-600 mb-3 hidden">
+                                ✓ Com seu endereço, preparamos uma proposta personalizada mais rápido!
+                            </p>
+                            <div class="space-y-3">
+                                <div>
+                                    <label for="lp_zip_code"
+                                           class="block text-xs font-medium text-slate-text mb-1">CEP</label>
+                                    <input id="lp_zip_code"
+                                           type="text"
+                                           name="zip_code"
+                                           autocomplete="postal-code"
+                                           inputmode="numeric"
+                                           data-cep-input="true"
+                                           data-cep-reveal="lp-address-block"
+                                           placeholder="00000-000"
+                                           maxlength="9"
+                                           class="w-full border border-slate-border rounded px-4 py-3 text-slate-title placeholder:text-slate-muted focus:outline-none focus:ring-2 focus:ring-solar-500 focus:border-solar-500 transition">
+                                </div>
+                                {# Campos preenchidos automaticamente pelo ViaCEP — revelados após busca #}
+                                <div id="lp-address-block" class="hidden space-y-3">
+                                    <div class="grid grid-cols-3 gap-3">
+                                        <div class="col-span-2">
+                                            <label for="lp_address"
+                                                   class="block text-xs font-medium text-slate-text mb-1">
+                                                Logradouro
+                                            </label>
+                                            <input id="lp_address"
+                                                   type="text"
+                                                   name="address"
+                                                   data-cep-field="address"
+                                                   data-cep-overwrite="true"
+                                                   placeholder="Rua / Av."
+                                                   class="w-full border border-slate-border rounded px-3 py-2 text-sm text-slate-title placeholder:text-slate-muted focus:outline-none focus:ring-2 focus:ring-solar-500 transition">
+                                        </div>
+                                        <div>
+                                            <label for="lp_address_number"
+                                                   class="block text-xs font-medium text-slate-text mb-1">
+                                                Número
+                                            </label>
+                                            <input id="lp_address_number"
+                                                   type="text"
+                                                   name="address_number"
+                                                   placeholder="Nº"
+                                                   class="w-full border border-slate-border rounded px-3 py-2 text-sm text-slate-title placeholder:text-slate-muted focus:outline-none focus:ring-2 focus:ring-solar-500 transition">
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label for="lp_neighborhood"
+                                                   class="block text-xs font-medium text-slate-text mb-1">
+                                                Bairro
+                                            </label>
+                                            <input id="lp_neighborhood"
+                                                   type="text"
+                                                   name="neighborhood"
+                                                   data-cep-field="neighborhood"
+                                                   data-cep-overwrite="true"
+                                                   placeholder="Bairro"
+                                                   class="w-full border border-slate-border rounded px-3 py-2 text-sm text-slate-title placeholder:text-slate-muted focus:outline-none focus:ring-2 focus:ring-solar-500 transition">
+                                        </div>
+                                        <div>
+                                            <label for="lp_city" class="block text-xs font-medium text-slate-text mb-1">Cidade / UF</label>
+                                            <input id="lp_city"
+                                                   type="text"
+                                                   name="city"
+                                                   autocomplete="address-level2"
+                                                   data-cep-field="city"
+                                                   data-cep-overwrite="true"
+                                                   placeholder="Cidade"
+                                                   class="w-full border border-slate-border rounded px-3 py-2 text-sm text-slate-title placeholder:text-slate-muted focus:outline-none focus:ring-2 focus:ring-solar-500 transition">
+                                        </div>
+                                    </div>
+                                    {# UF oculto — preenchido pelo CEP #}
+                                    <input type="hidden" name="state" id="lp_state" data-cep-field="state">
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit"
+                                class="w-full bg-solar-500 hover:bg-solar-600 text-white font-bold py-4 px-6 rounded transition inline-flex items-center justify-center gap-2 text-base mt-2">
+                            <span id="form-loader" class="htmx-indicator">
+                                <svg class="animate-spin h-5 w-5 text-white"
+                                     viewBox="0 0 24 24"
+                                     fill="none">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                                </svg>
+                            </span>
+                            {% icon "confirmacao" css_class="h-5 w-5" %}
+                            Quero minha simulação gratuita
+                        </button>
+                        <p class="text-xs text-slate-muted text-center">Seus dados estão seguros e não serão compartilhados. Sem spam.</p>
+                    </form>
+                </div>
+            </div>
+        </section>
+        <!-- ═══ RODAPÉ ═══════════════════════════════════════════════════════════ -->
+        <footer class="bg-slate-title border-t border-slate-border py-8 px-4">
+            <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center">
+                    <img src="{% static 'images/logo_quadrado.png' %}"
+                         alt="Optimus Solar"
+                         height="36"
+                         width="36"
+                         class="h-9 w-auto brightness-0 invert">
+                </div>
+                <p class="text-sm text-slate-muted">Instalação de sistemas fotovoltaicos em Tocantins, Goiás e Pará</p>
+                <a href="#simulacao"
+                   class="text-sm text-solar-300 hover:text-solar-500 font-semibold transition">Simule agora →</a>
+            </div>
+        </footer>
+        <!-- Scripts -->
+        <script src="{% static 'js/htmx.min.js' %}"></script>
+        <script src="{% static 'js/main.js' %}"></script>
+        <script>
+  // ── Hint de qualificação ao preencher CEP ───────────────────────────
+  document.addEventListener('cep:filled', function(e) {
+    const hint = document.getElementById('lp-qualify-hint');
+    if (hint) hint.classList.remove('hidden');
+  });
+
+  // ── Calculadora de economia ──────────────────────────────────────
+  const TARIFA = 1.25;
+  const TAXA_MINIMA = 60;
+  const ECONOMIA_PCT = 0.88;
+
+  const fmt = (v) => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+
+  document.getElementById('calc_input').addEventListener('input', function () {
+    const val = parseFloat(this.value.replace(',', '.')) || 0;
+    if (val <= TAXA_MINIMA) {
+      ['eco_mensal', 'eco_anual', 'eco_5anos'].forEach(id => document.getElementById(id).textContent = '—');
+      return;
+    }
+    const mensal = (val - TAXA_MINIMA) * ECONOMIA_PCT;
+    document.getElementById('eco_mensal').textContent = fmt(mensal);
+    document.getElementById('eco_anual').textContent  = fmt(mensal * 12);
+    document.getElementById('eco_5anos').textContent  = fmt(mensal * 12 * 5);
+  });
+
+  // ── Reveal via IntersectionObserver ─────────────────────────────
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('reveal-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        </script>
+    </body>
+</html>

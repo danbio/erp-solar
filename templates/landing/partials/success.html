@@ -1,0 +1,26 @@
+{% load icons %}
+<div class="py-6 text-center animate-fade-up">
+    <div class="w-16 h-16 rounded-full bg-solar-500 bg-opacity-10 flex items-center justify-center mx-auto mb-4">
+        {% icon "confirmacao" css_class="h-8 w-8 text-solar-500" %}
+    </div>
+    <h3 class="text-xl font-black text-slate-title mb-2">Recebemos, {{ name }}!</h3>
+    {% if is_qualified %}
+        <p class="text-slate-text text-sm leading-relaxed max-w-xs mx-auto mb-3">
+            Com seu endereço, nossa equipe já pode preparar uma
+            <strong>proposta personalizada</strong> para a sua instalação.
+            Entraremos em contato pelo WhatsApp em até <strong>24 horas</strong>.
+        </p>
+        <p class="text-xs text-success font-medium mb-4">
+            {% icon "confirmacao" css_class="h-3.5 w-3.5 inline mr-1" %}
+            Proposta prioritária — dados completos recebidos.
+        </p>
+    {% else %}
+        <p class="text-slate-text text-sm leading-relaxed max-w-xs mx-auto mb-4">
+            Nossa equipe em Gurupi vai analisar seu caso e entrar em contato pelo WhatsApp
+            em até <strong>48 horas</strong> com sua simulação personalizada.
+        </p>
+    {% endif %}
+    <p class="text-xs text-slate-muted">
+        Enquanto isso, se preferir ligar: <strong class="text-slate-title">(64) 3312-XXXX</strong>
+    </p>
+</div>

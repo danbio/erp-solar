@@ -1,39 +1,46 @@
 {% extends "base.html" %}
 {% load icons %}
-{% block title %}CRM — Leads{% endblock %}
+{% block title %}
+    CRM — Leads
+{% endblock title %}
 {% block content %}
     <div class="space-y-6">
         {# Cabeçalho #}
-        <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-title">Pipeline de Leads</h1>
-                <p class="mt-1 text-sm text-slate-text">Gerencie o funil de vendas do início ao fechamento.</p>
-            </div>
-            <a href="{% url 'crm:lead-create' %}"
-               class="inline-flex items-center gap-2 rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
-                {% icon "adicionar_linha" css_class="h-4 w-4" %}
-                Novo Lead
-            </a>
-        </div>
+        {% url 'crm:lead-create' as lead_create_url %}
+        <c-page-header title="Pipeline de Leads" subtitle="Gerencie o funil de vendas do início ao fechamento." :cta_url="lead_create_url" cta_label="Novo Lead" />
         {# Contadores de status #}
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {% for status_value, status_label in status_choices %}
-                <a href="?status={{ status_value }}"
+            {% for status_value, status_label, count in status_counts %}
+                <a href="?status={{ status_value }}{% if current_source %}&source={{ current_source }}{% endif %}"
                    class="rounded-xl border p-4 text-center transition hover:shadow-md {% if current_status == status_value %}border-solar-500 bg-solar-500/10{% else %}border-slate-border bg-white{% endif %}">
-                    <p class="text-2xl font-bold text-slate-title">{{ counts|default_if_none:0 }}</p>
+                    <p class="text-2xl font-bold text-slate-title">{{ count }}</p>
                     <p class="mt-1 text-xs text-slate-text">{{ status_label }}</p>
                 </a>
             {% endfor %}
-            {% if current_status %}
+            {% if current_status or current_source %}
                 <a href="?"
                    class="rounded-xl border border-dashed border-slate-border p-4 text-center text-xs text-slate-muted hover:bg-slate-bg transition">
-                    Limpar filtro
+                    Limpar filtros
                 </a>
             {% endif %}
+        </div>
+        {# Pills de origem — filtro por source #}
+        <div class="flex flex-wrap gap-2">
+            <a href="?{% if current_status %}status={{ current_status }}{% endif %}"
+               class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition {% if not current_source %}border-solar-500 bg-solar-500 text-white{% else %}border-slate-border bg-white text-slate-text hover:border-solar-500 hover:text-solar-600{% endif %}">
+                Todas as origens
+            </a>
+            {% for src_value, src_label in source_choices %}
+                <a href="?{% if current_status %}status={{ current_status }}&{% endif %}source={{ src_value }}"
+                   class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition {% if current_source == src_value %}border-solar-500 bg-solar-500 text-white{% else %}border-slate-border bg-white text-slate-text hover:border-solar-500 hover:text-solar-600{% endif %}">
+                    {{ src_label }}
+                </a>
+            {% endfor %}
         </div>
         {# Busca #}
         <form method="get" class="flex gap-2">
             {% if current_status %}<input type="hidden" name="status" value="{{ current_status }}">{% endif %}
+            {% if current_source %}<input type="hidden" name="source" value="{{ current_source }}">{% endif %}
             <div class="relative flex-1 max-w-sm">
                 <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-muted">
                     {% icon "pesquisar" css_class="h-4 w-4" %}
@@ -42,12 +49,14 @@
                        name="q"
                        value="{{ request.GET.q }}"
                        placeholder="Buscar por nome ou e-mail…"
+                       hx-get="{% url 'crm:lead-list' %}"
+                       hx-trigger="input changed delay:500ms"
+                       hx-target="#leads-table"
+                       hx-swap="outerHTML"
+                       hx-include="[name='status'],[name='source']"
                        class="w-full rounded-lg border border-slate-border pl-9 pr-3 py-2 text-sm text-slate-text focus:border-solar-500 focus:ring-2 focus:ring-solar-500 focus:outline-none">
             </div>
-            <button type="submit"
-                    class="rounded-lg bg-slate-bg border border-slate-border px-4 py-2 text-sm text-slate-text hover:bg-slate-light transition">
-                Buscar
-            </button>
+            <button type="submit" class="btn-secondary">Buscar</button>
         </form>
         {# Tabela #}
         <div class="overflow-hidden rounded-xl border border-slate-border bg-white shadow-sm">
@@ -84,24 +93,10 @@
             </table>
         </div>
         {# Paginação #}
-        {% if is_paginated %}
-            <div class="flex items-center justify-between">
-                <p class="text-sm text-slate-text">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</p>
-                <div class="flex gap-2">
-                    {% if page_obj.has_previous %}
-                        <a href="?page={{ page_obj.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}"
-                           class="rounded-lg border border-slate-border px-3 py-1.5 text-sm text-slate-text hover:bg-slate-bg transition">
-                            Anterior
-                        </a>
-                    {% endif %}
-                    {% if page_obj.has_next %}
-                        <a href="?page={{ page_obj.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}"
-                           class="rounded-lg border border-slate-border px-3 py-1.5 text-sm text-slate-text hover:bg-slate-bg transition">
-                            Próxima
-                        </a>
-                    {% endif %}
-                </div>
-            </div>
+        {% if extra_params %}
+            <c-pagination :page_obj="page_obj" :extra_params="extra_params" />
+        {% else %}
+            <c-pagination :page_obj="page_obj" />
         {% endif %}
     </div>
-{% endblock %}
+{% endblock content %}

@@ -1,0 +1,15 @@
+{% load icons %}
+{# Renderizado quando LeadLostForm falha na validação #}
+<form hx-post="{% url 'crm:lead-transition' lead.pk 'lost' %}"
+      hx-target="#transition-actions"
+      hx-swap="innerHTML">
+    {% csrf_token %}
+    <div class="space-y-2">
+        {{ form.reason }}
+        {% if form.reason.errors %}<p class="text-xs text-danger">{{ form.reason.errors.0 }}</p>{% endif %}
+        <button type="submit" class="w-full btn-danger justify-center">
+            {% icon "excluir_linha" css_class="h-4 w-4" %}
+            Marcar como Perdido
+        </button>
+    </div>
+</form>

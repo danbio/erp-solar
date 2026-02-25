@@ -34,3 +34,350 @@
   /* ── Tipografia ──────────────────────────────────────── */
   --font-sans: "Roboto", sans-serif;
 }
+
+/* ═══════════════════════════════════════════════════════════
+   COMPONENTES — @utility (Tailwind 4 CSS-first)
+   Regra: criar apenas quando o padrão se repete 3+ vezes.
+   Usar classes compostas: <div class="card p-6"> etc.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Card ────────────────────────────────────────────── */
+@utility card {
+  border-radius: 0.25rem;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--color-slate-border);
+  background-color: #fff;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+/* ── Título de seção interna ─────────────────────────── */
+/* Uso: <h2 class="section-title mb-4"> */
+@utility section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-slate-muted);
+}
+
+/* ── Botões ──────────────────────────────────────────── */
+/* Uso: <button class="btn-primary"> ou <a class="btn-secondary"> */
+
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.25rem;
+  background-color: var(--color-solar-500);
+  padding-block: 0.5rem;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition-property: background-color, color, border-color;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+  &:hover {
+    background-color: var(--color-solar-600);
+  }
+}
+
+@utility btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.25rem;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--color-slate-border);
+  padding-block: 0.5rem;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  color: var(--color-slate-text);
+  cursor: pointer;
+  transition-property: background-color, color, border-color;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+  &:hover {
+    background-color: var(--color-slate-bg);
+  }
+}
+
+@utility btn-success {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.25rem;
+  padding-block: 0.5rem;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  background-color: var(--color-success);
+  cursor: pointer;
+  transition-property: opacity;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+@utility btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.25rem;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--color-danger);
+  padding-block: 0.5rem;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-danger);
+  cursor: pointer;
+  transition-property: background-color, color, border-color;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+  &:hover {
+    background-color: #fef2f2;
+  }
+}
+
+@utility btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.25rem;
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-slate-muted);
+  cursor: pointer;
+  transition-property: background-color, color;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+  &:hover {
+    color: var(--color-solar-600);
+  }
+}
+
+/* ── Badges de status ────────────────────────────────── */
+/* Uso: <span class="badge badge-success">Pago</span> */
+
+@utility badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  padding-block: 0.125rem;
+  padding-inline: 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+@utility badge-neutral {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+@utility badge-success {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+@utility badge-danger {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+@utility badge-warning {
+  background-color: #fef9c3;
+  color: #854d0e;
+}
+
+@utility badge-info {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+@utility badge-teal {
+  background-color: #ccfbf1;
+  color: #115e59;
+}
+
+@utility badge-purple {
+  background-color: #f3e8ff;
+  color: #6b21a8;
+}
+
+/* ─────────────────────────────────────────────────────────
+   ANIMAÇÕES — Landing page e interações globais
+   ───────────────────────────────────────────────────────── */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes heatRise {
+  0% {
+    height: 30%;
+  }
+  50% {
+    height: 85%;
+  }
+  100% {
+    height: 72%;
+  }
+}
+
+@keyframes pulseSoft {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.9;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Utilities de animação — aplique via classe HTML */
+
+@utility animate-fade-up {
+  opacity: 0;
+  animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@utility animate-fade-up-1 {
+  opacity: 0;
+  animation: fadeUp 0.65s 0.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@utility animate-fade-up-2 {
+  opacity: 0;
+  animation: fadeUp 0.65s 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@utility animate-fade-up-3 {
+  opacity: 0;
+  animation: fadeUp 0.65s 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@utility animate-fade-in {
+  opacity: 0;
+  animation: fadeIn 0.5s ease forwards;
+}
+
+@utility animate-pulse-soft {
+  animation: pulseSoft 3s ease-in-out infinite;
+}
+
+@utility animate-slide-right {
+  opacity: 0;
+  animation: slideInRight 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Reveal via IntersectionObserver — estado inicial oculto */
+@utility reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+}
+
+@utility reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Barra de calor animada */
+@utility heat-bar {
+  animation: heatRise 4s ease-in-out infinite;
+}
+
+/* ─── Footer ─────────────────────────────────────────── */
+
+@keyframes logoFloat {
+  0%,
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 0.04;
+  }
+  50% {
+    transform: translateX(-12px) scale(1.03);
+    opacity: 0.06;
+  }
+}
+
+@utility footer-link {
+  position: relative;
+  transition: color 200ms ease;
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background-color: var(--color-solar-500);
+    transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  &:hover {
+    color: #fff;
+  }
+  &:hover::after {
+    width: 100%;
+  }
+}
+
+@utility footer-col-1 {
+  opacity: 0;
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+@utility footer-col-2 {
+  opacity: 0;
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+}
+
+@utility footer-col-3 {
+  opacity: 0;
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+}
+
+@utility footer-logo-float {
+  animation: logoFloat 14s ease-in-out infinite;
+}

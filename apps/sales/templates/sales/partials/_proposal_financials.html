@@ -1,0 +1,82 @@
+{# Painel financeiro ao vivo — retornado por ProposalCalcView via HTMX #}
+{% if kwp and kwp > 0 %}
+    <dl class="space-y-2 text-sm">
+        <div class="flex justify-between">
+            <dt class="text-slate-muted">Potência</dt>
+            <dd class="font-medium text-slate-title">
+                {{ kwp|floatformat:2 }} kWp
+            </dd>
+        </div>
+        <div class="flex justify-between">
+            <dt class="text-slate-muted">Geração estimada</dt>
+            <dd class="font-medium text-slate-title">
+                {{ generation|floatformat:0 }} kWh/mês
+            </dd>
+        </div>
+        <div class="flex justify-between">
+            <dt class="text-slate-muted">Economia/mês</dt>
+            <dd class="font-medium text-success">
+                R$ {{ savings|floatformat:2 }}
+            </dd>
+        </div>
+        {% if payback > 0 %}
+            <div class="flex justify-between">
+                <dt class="text-slate-muted">Payback est.</dt>
+                <dd class="font-medium text-slate-title">
+                    {{ payback }} meses
+                </dd>
+            </div>
+        {% endif %}
+        {% if net_total > 0 %}
+            <div class="flex justify-between border-t border-slate-border pt-2">
+                <dt class="text-slate-muted">Equipamentos</dt>
+                <dd class="font-medium text-slate-title">
+                    R$ {{ net_total|floatformat:2 }}
+                </dd>
+            </div>
+        {% endif %}
+        {% if service_cost > 0 %}
+            <div class="flex justify-between">
+                <dt class="text-slate-muted">Serviços (MO + frete + proj.)</dt>
+                <dd class="font-medium text-slate-title">
+                    R$ {{ service_cost|floatformat:2 }}
+                </dd>
+            </div>
+        {% endif %}
+        {% if discount > 0 %}
+            <div class="flex justify-between">
+                <dt class="text-slate-muted">Desconto</dt>
+                <dd class="text-danger">- R$ {{ discount|floatformat:2 }}</dd>
+            </div>
+        {% endif %}
+        {% if total_parcial > 0 and net_total > 0 %}
+            <div class="flex justify-between border-t border-slate-border pt-2">
+                <dt class="font-semibold text-slate-title">Total</dt>
+                <dd class="text-lg font-bold text-slate-title">
+                    R$ {{ total_parcial|floatformat:2 }}
+                </dd>
+            </div>
+            {% if cash_value > 0 and net_total > 0 %}
+                <div class="flex justify-between">
+                    <dt class="text-slate-muted">À vista (-{{ desconto_avista_pct }}%)</dt>
+                    <dd class="font-bold text-success">
+                        R$ {{ cash_value|floatformat:2 }}
+                    </dd>
+                </div>
+            {% endif %}
+            {% if rwp > 0 %}
+                <div class="flex justify-between border-t border-slate-border pt-2">
+                    <dt class="text-slate-muted">R$/Wp</dt>
+                    <dd class="font-semibold {% if margin_ok %}text-success{% else %}text-warning{% endif %}">
+                        R$ {{ rwp|floatformat:2 }}
+                        {% if not margin_ok %}
+                            <span class="block text-xs mt-0.5">⚠ Requer aprovação (mín. R$ {{ rwp_minimo|floatformat:2 }})</span>
+                        {% endif %}
+                    </dd>
+                </div>
+            {% endif %}
+        {% endif %}
+    </dl>
+{% else %}
+    <p class="text-sm text-slate-muted">Informe o kWp para ver a estimativa de geração.</p>
+{% endif %}

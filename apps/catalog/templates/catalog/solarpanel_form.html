@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    {% if form.instance.pk %}
+        Editar Módulo Solar
+    {% else %}
+        Novo Módulo Solar
+    {% endif %}
+    — Catálogo
+{% endblock %}
+{% block content %}
+    <div class="space-y-6">
+        {% url 'catalog:product-list' as product_list_url %}
+        {% if form.instance.pk %}
+            <c-breadcrumb parent_label="Produtos" :parent_url="product_list_url" current_label="Editar Módulo" />
+        {% else %}
+            <c-breadcrumb parent_label="Produtos" :parent_url="product_list_url" current_label="Novo Módulo Solar" />
+        {% endif %}
+        <form method="post" class="space-y-6" novalidate>
+            {% csrf_token %}
+            {# ── Identificação ───────────────────────────────────────────── #}
+            <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm space-y-4">
+                <h2 class="text-sm font-semibold text-slate-title">Identificação</h2>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {% for field in form %}
+                        {% if field.name == "supplier" %}
+                            <div>
+                                <label for="{{ field.id_for_label }}"
+                                       class="block text-sm font-medium text-slate-title">
+                                    {{ field.label }}
+                                    {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    {% for field in form %}
+                        {% if field.name == "sku" %}
+                            <div>
+                                <label for="{{ field.id_for_label }}"
+                                       class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                                {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    {% for field in form %}
+                        {% if field.name == "brand" %}
+                            <div>
+                                <label for="{{ field.id_for_label }}"
+                                       class="block text-sm font-medium text-slate-title">
+                                    {{ field.label }}
+                                    {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    {% for field in form %}
+                        {% if field.name == "model_name" %}
+                            <div class="sm:col-span-2">
+                                <label for="{{ field.id_for_label }}"
+                                       class="block text-sm font-medium text-slate-title">
+                                    {{ field.label }}
+                                    {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    {% for field in form %}
+                        {% if field.name == "description" %}
+                            <div class="sm:col-span-2 lg:col-span-3">
+                                <label for="{{ field.id_for_label }}"
+                                       class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {# ── Parâmetros elétricos STC ────────────────────────────────── #}
+            <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm space-y-4">
+                <h2 class="text-sm font-semibold text-slate-title">Parâmetros Elétricos STC</h2>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {% for field in form %}
+                        {% if field.name in "power_w,voc_v,vmp_v,isc_a,imp_a,efficiency" %}
+                            <div>
+                                <label for="{{ field.id_for_label }}"
+                                       class="block text-sm font-medium text-slate-title">
+                                    {{ field.label }}
+                                    {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                                {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {# ── Coeficientes de temperatura ─────────────────────────────── #}
+            <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm space-y-4">
+                <h2 class="text-sm font-semibold text-slate-title">Coeficientes de Temperatura</h2>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {% for field in form %}
+                        {% if field.name in "temp_coeff_pmax,temp_coeff_voc,temp_coeff_isc,nmot_c" %}
+                            <div>
+                                <label for="{{ field.id_for_label }}"
+                                       class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                                {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {# ── Construção física ───────────────────────────────────────── #}
+            <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm space-y-4">
+                <h2 class="text-sm font-semibold text-slate-title">Construção Física</h2>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {% for field in form %}
+                        {% if field.name in "cell_type,cell_count,dimensions_mm,weight_kg,max_system_voltage_v" %}
+                            <div>
+                                <label for="{{ field.id_for_label }}"
+                                       class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                                {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {# ── Certificação e Garantia ─────────────────────────────────── #}
+            <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm space-y-4">
+                <h2 class="text-sm font-semibold text-slate-title">Certificação e Garantia</h2>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {% for field in form %}
+                        {% if field.name in "warranty_years,warranty_performance_years,inmetro_registry,datasheet_url" %}
+                            <div {% if field.name == "datasheet_url" %}class="sm:col-span-2"{% endif %}>
+                                <label for="{{ field.id_for_label }}"
+                                       class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                                {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {# ── Preços ─────────────────────────────────────────────────── #}
+            <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm space-y-4">
+                <h2 class="text-sm font-semibold text-slate-title">Preços</h2>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    {% for field in form %}
+                        {% if field.name in "cost_price,sale_price,last_price_update" %}
+                            <div>
+                                <label for="{{ field.id_for_label }}"
+                                       class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                                {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {# ── Status ──────────────────────────────────────────────────── #}
+            <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
+                {% for field in form %}
+                    {% if field.name == "is_active" %}
+                        <label class="inline-flex items-center gap-2 text-sm text-slate-title cursor-pointer">
+                            {{ field }}
+                            {{ field.label }}
+                        </label>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <div class="flex items-center gap-3">
+                <button type="submit"
+                        class="rounded-lg bg-solar-500 px-5 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition cursor-pointer">
+                    {% if form.instance.pk %}
+                        Salvar
+                    {% else %}
+                        Criar Módulo Solar
+                    {% endif %}
+                </button>
+                <a href="{% if form.instance.pk %}{% url 'catalog:product-detail' form.instance.pk %}{% else %}{% url 'catalog:product-list' %}{% endif %}"
+                   class="rounded-lg border border-slate-border px-4 py-2 text-sm font-medium text-slate-text hover:bg-gray-50 transition">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+{% endblock content %}

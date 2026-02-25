@@ -1,14 +1,12 @@
 {% extends "base.html" %}
 {% load icons %}
-{% block title %}{{ work_order.code }} — Instalação{% endblock %}
+{% block title %}
+    {{ work_order.code }} — Instalação
+{% endblock title %}
 {% block content %}
     <div class="space-y-6">
-        <nav class="flex items-center gap-2 text-sm text-slate-muted">
-            <a href="{% url 'installation:work-order-list' %}"
-               class="hover:text-solar-600">Instalação</a>
-            <span>/</span>
-            <span class="text-slate-title">{{ work_order.code }}</span>
-        </nav>
+        {% url 'installation:work-order-list' as wo_list_url %}
+        <c-breadcrumb parent_label="Instalação" :parent_url="wo_list_url" :current_label="work_order.code" />
         <div class="flex items-start justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-slate-title">{{ work_order.code }}</h1>
@@ -22,8 +20,8 @@
         </div>
         <div class="grid gap-6 lg:grid-cols-3">
             <div class="lg:col-span-2 space-y-6">
-                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Detalhes</h2>
+                <div class="card p-6">
+                    <h2 class="section-title mb-4">Detalhes</h2>
                     <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3">
                         <div>
                             <dt class="text-xs text-slate-muted">Potência</dt>
@@ -69,17 +67,12 @@
                 </div>
             </div>
             <div class="space-y-4">
-                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Status e Ações</h2>
+                <div class="card p-6">
+                    <h2 class="section-title mb-4">Status e Ações</h2>
                     {% include "installation/partials/_work_order_status.html" %}
                 </div>
-                <div class="rounded-xl border border-slate-border bg-white p-4 shadow-sm text-xs text-slate-muted space-y-1">
-                    <p>Criado em {{ work_order.created_at|date:"d/m/Y H:i" }}</p>
-                    {% if work_order.created_by %}
-                        <p>Por {{ work_order.created_by.get_full_name|default:work_order.created_by.username }}</p>
-                    {% endif %}
-                </div>
+                <c-meta-card :obj="work_order" />
             </div>
         </div>
     </div>
-{% endblock %}
+{% endblock content %}

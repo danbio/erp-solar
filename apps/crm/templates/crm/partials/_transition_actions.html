@@ -1,0 +1,53 @@
+{% load icons %}
+{# Partial retornado após transição de status na página de detalhe do lead #}
+{% if lead.status == "lead" %}
+    {% url 'crm:lead-transition' lead.pk 'qualified' as t_url %}
+    <c-transition-btn :url="t_url" label="Qualificar Lead" target="#transition-actions" swap="innerHTML" icon="confirmacao" />
+{% elif lead.status == "qualified" %}
+    {% url 'crm:lead-transition' lead.pk 'proposal_sent' as t_url %}
+    <c-transition-btn :url="t_url" label="Marcar Proposta Enviada" target="#transition-actions" swap="innerHTML" icon="arquivo_linha" />
+{% elif lead.status == "proposal_sent" %}
+    <button type="button"
+            class="w-full justify-center btn-success"
+            hx-get="{% url 'crm:lead-proposal-picker' lead.pk %}"
+            hx-target="#transition-actions"
+            hx-swap="innerHTML">
+        {% icon "estrela_linha" css_class="h-4 w-4" %}
+        Marcar como Ganho
+    </button>
+{% elif lead.status == "won" %}
+    <div class="rounded-lg bg-success/10 p-3 text-center">
+        <p class="text-sm font-medium text-success">🎉 Lead ganho!</p>
+        {% if lead.contract %}
+            <a href="{% url 'sales:contract-detail' lead.contract.pk %}"
+               class="mt-2 block text-xs text-solar-600 hover:underline">
+                Ver contrato #{{ lead.contract.code|default:lead.contract.pk }}
+            </a>
+        {% else %}
+            <a href="{% url 'sales:contract-create' %}?lead={{ lead.pk }}"
+               class="mt-2 inline-flex items-center gap-1 text-xs text-solar-600 hover:underline">
+                {% icon "arquivo_linha" css_class="h-3 w-3" %}
+                Criar contrato
+            </a>
+        {% endif %}
+    </div>
+{% elif lead.status == "lost" %}
+    <p class="text-sm text-slate-muted text-center">Lead encerrado como perdido.</p>
+{% endif %}
+{% if lead.status not in "won,lost" %}
+    <form hx-post="{% url 'crm:lead-transition' lead.pk 'lost' %}"
+          hx-target="#transition-actions"
+          hx-swap="innerHTML">
+        {% csrf_token %}
+        <input type="text"
+               name="reason"
+               class="mt-2 w-full rounded-lg border border-slate-border px-3 py-2 text-sm focus:border-solar-500 focus:ring-2 focus:ring-solar-500 focus:outline-none"
+               placeholder="Motivo da perda…"
+               required>
+        <button type="submit" class="mt-2 w-full btn-danger justify-center">Marcar como Perdido</button>
+    </form>
+{% endif %}
+{# OOB: atualiza o badge de status no cabeçalho sem reload de página #}
+{% if is_htmx_response %}
+    <div id="lead-status-badge" hx-swap-oob="true">{% include "crm/partials/_lead_status_badge.html" %}</div>
+{% endif %}

@@ -8,7 +8,7 @@ User = get_user_model()
 
 
 def make_user():
-    return User.objects.create_user(username="user_test", password="pass", role="sales")
+    return User.objects.create_user(username="user_test", password="pass", role="sales")  # type: ignore[attr-defined]
 
 
 def make_lead(user):
@@ -21,7 +21,11 @@ def make_lead(user):
 
 
 def make_contract(
-    lead, user, status=Contract.Status.ENGINEERING, payment_entry_status="pending"
+    lead,
+    user,
+    status=Contract.Status.ENGINEERING,
+    payment_entry_status="pending",
+    sign_status=Contract.ContractSignStatus.UNSIGNED,
 ):
     return Contract.objects.create(
         lead=lead,
@@ -30,6 +34,7 @@ def make_contract(
         entry_value=10000,
         status=status,
         payment_entry_status=payment_entry_status,
+        sign_status=sign_status,
         created_by=user,
     )
 
@@ -74,6 +79,7 @@ class ContractGateTest(TestCase):
             self.user,
             status=Contract.Status.INVOICED,
             payment_entry_status=Contract.PaymentEntryStatus.CONFIRMED,
+            sign_status=Contract.ContractSignStatus.SIGNED,
         )
         can, error = contract.can_transition_to(Contract.Status.READY_TO_INSTALL)
         self.assertTrue(can)
@@ -100,12 +106,14 @@ class ContractGateTest(TestCase):
             self.user,
             status=Contract.Status.INVOICED,
             payment_entry_status=Contract.PaymentEntryStatus.CONFIRMED,
+            sign_status=Contract.ContractSignStatus.SIGNED,
         )
         contract.transition_to(Contract.Status.READY_TO_INSTALL, user=self.user)
 
         self.assertEqual(contract.status, Contract.Status.READY_TO_INSTALL)
         log = StatusTransitionLog.objects.filter(object_id=contract.pk).first()
         self.assertIsNotNone(log)
+        assert log is not None
         self.assertEqual(log.from_status, Contract.Status.INVOICED)
         self.assertEqual(log.to_status, Contract.Status.READY_TO_INSTALL)
         self.assertEqual(log.user, self.user)

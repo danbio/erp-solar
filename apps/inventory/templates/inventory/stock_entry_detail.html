@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    Entrada {{ entry.entry_number|default:entry.pk }} — Estoque
+{% endblock title %}
+{% block content %}
+    <div class="space-y-6">
+        {% url 'inventory:stock-entry-list' as entry_list_url %}
+        <c-breadcrumb parent_label="Entradas" :parent_url="entry_list_url" :current_label="entry.entry_number|default:entry.pk" />
+        <div class="grid gap-6 lg:grid-cols-3">
+            <div class="lg:col-span-2 space-y-6">
+                {# Itens da nota #}
+                <div class="card p-6">
+                    <h2 class="section-title mb-4">Itens recebidos</h2>
+                    <table class="min-w-full divide-y divide-gray-200 text-sm">
+                        <thead>
+                            <tr>
+                                <th class="pb-2 text-left text-xs font-medium uppercase text-gray-500">Produto</th>
+                                <th class="pb-2 text-right text-xs font-medium uppercase text-gray-500">Qtd</th>
+                                <th class="pb-2 text-right text-xs font-medium uppercase text-gray-500">Custo unit.</th>
+                                <th class="pb-2 text-right text-xs font-medium uppercase text-gray-500">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            {% for item in entry.items.all %}
+                                <tr>
+                                    <td class="py-2 text-slate-title">{{ item.product }}</td>
+                                    <td class="py-2 text-right text-slate-text">{{ item.quantity }}</td>
+                                    <td class="py-2 text-right text-slate-text">R$ {{ item.unit_cost|floatformat:2 }}</td>
+                                    <td class="py-2 text-right font-medium text-slate-title">R$ {{ item.line_total|floatformat:2 }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="py-4 text-center text-slate-muted">Nenhum item.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3"
+                                    class="pt-3 text-right text-xs font-semibold uppercase text-gray-500">Total</td>
+                                <td class="pt-3 text-right text-base font-bold text-slate-title">R$ {{ entry.total_value|floatformat:2 }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% if entry.notes %}
+                    <div class="card p-6">
+                        <h2 class="section-title mb-2">Observações</h2>
+                        <p class="text-sm text-slate-text whitespace-pre-line">{{ entry.notes }}</p>
+                    </div>
+                {% endif %}
+            </div>
+            {# Sidebar #}
+            <div class="space-y-4">
+                <div class="card p-6">
+                    <h2 class="section-title mb-4">Dados</h2>
+                    <dl class="space-y-3 text-sm">
+                        <div>
+                            <dt class="text-xs text-slate-muted">Fornecedor</dt>
+                            <dd class="text-slate-title">
+                                {{ entry.supplier.name }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Data de recebimento</dt>
+                            <dd class="text-slate-title">
+                                {{ entry.entry_date|date:"d/m/Y" }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-muted">Status</dt>
+                            <dd id="entry-status">
+                                {% include "inventory/partials/_entry_status_badge.html" with entry=entry only %}
+                            </dd>
+                        </div>
+                    </dl>
+                    {# Ações conforme status #}
+                    {% if entry.status == "draft" %}
+                        <div class="mt-6 space-y-2">
+                            <button type="button"
+                                    class="w-full rounded-lg bg-success px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition"
+                                    hx-post="{% url 'inventory:stock-entry-confirm' entry.pk %}"
+                                    hx-target="#entry-status"
+                                    hx-swap="innerHTML"
+                                    hx-confirm="Confirmar entrada? O estoque será atualizado imediatamente.">
+                                {% icon "confirmacao" css_class="inline h-4 w-4 mr-1" %} Confirmar entrada
+                            </button>
+                            <form method="post"
+                                  action="{% url 'inventory:stock-entry-cancel' entry.pk %}">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="w-full rounded-lg border border-danger px-4 py-2 text-sm font-medium text-danger hover:bg-red-50 transition"
+                                        onclick="return confirm('Cancelar esta nota de entrada?')">
+                                    Cancelar nota
+                                </button>
+                            </form>
+                        </div>
+                    {% elif entry.status == "confirmed" %}
+                        <div class="mt-4 rounded-lg bg-green-50 p-3 text-sm text-success font-medium text-center">
+                            {% icon "confirmacao" css_class="inline h-4 w-4 mr-1" %} Entrada confirmada — estoque atualizado
+                        </div>
+                    {% endif %}
+                </div>
+                <c-meta-card :obj="entry" />
+            </div>
+        </div>
+    </div>
+{% endblock content %}

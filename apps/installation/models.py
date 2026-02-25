@@ -5,17 +5,21 @@ garantindo que o gate financeiro foi respeitado.
 """
 
 from django.db import models
+from django.utils import timezone
 
-from apps.core.models import AuditModelMixin, StatusTransitionLog
+from apps.core.models import AuditModelMixin, StateMachineMixin
 from apps.sales.models import Contract
 
 
-class WorkOrder(AuditModelMixin, models.Model):
+class WorkOrder(StateMachineMixin, AuditModelMixin, models.Model):
     """
     Ordem de Serviço de instalação.
 
     PRÉ-CONDIÇÃO NÃO NEGOCIÁVEL: contract.status == ReadyToInstall.
     Isso garante que o gate financeiro (entrada confirmada) foi respeitado.
+
+    Herda state machine genérica de ``StateMachineMixin``.
+    Hooks de timestamp e cascata para contrato via ``on_transition``.
     """
 
     class Status(models.TextChoices):
@@ -68,7 +72,30 @@ class WorkOrder(AuditModelMixin, models.Model):
         Status.COMMISSIONED: [Status.COMPLETED],
     }
 
-    class Meta:
+    # Gates de negócio para transições críticas
+    TRANSITION_GATES = {
+        # SCHEDULED → IN_PROGRESS: responsável deve estar definido
+        (Status.SCHEDULED, Status.IN_PROGRESS): {
+            "check": lambda self: self.assigned_to is not None,
+            "error": (
+                "Não é possível iniciar a execução sem um responsável atribuído. "
+                "Edite a OS e selecione o instalador antes de avançar."
+            ),
+        },
+        # IN_PROGRESS → COMMISSIONED: pagamento complementar precisa estar confirmado
+        (Status.IN_PROGRESS, Status.COMMISSIONED): {
+            "check": lambda self: (
+                self.contract.payment_complement_status
+                == self.contract.PaymentEntryStatus.CONFIRMED
+            ),
+            "error": (
+                "O comissionamento só pode ocorrer após a confirmação do pagamento "
+                "complementar (saldo restante). Confirme o recebimento no módulo de Faturamento."
+            ),
+        },
+    }
+
+    class Meta(AuditModelMixin.Meta):
         verbose_name = "Ordem de Serviço"
         verbose_name_plural = "Ordens de Serviço"
         ordering = ["scheduled_date", "-created_at"]
@@ -84,41 +111,27 @@ class WorkOrder(AuditModelMixin, models.Model):
             return
         super().save(*args, **kwargs)
 
-    def can_transition_to(self, new_status):
-        allowed = self.VALID_TRANSITIONS.get(self.status, [])
-        if new_status not in allowed:
-            return (
-                False,
-                f"Transição de '{self.get_status_display()}' para '{new_status}' não permitida.",
-            )
-        return True, ""
-
-    def transition_to(self, new_status, user=None, notes=""):
-        from django.contrib.contenttypes.models import ContentType
-        from django.utils import timezone
-
-        can, error = self.can_transition_to(new_status)
-        if not can:
-            raise ValueError(error)
-
-        old_status = self.status
-        self.status = new_status
-
+    def on_transition(self, old_status, new_status, user=None):
+        """
+        Hook pós-validação: preenche timestamps e cascateia status do contrato.
+        """
+        # Marca início da instalação
         if new_status == self.Status.IN_PROGRESS and not self.started_at:
             self.started_at = timezone.now()
+        # Marca conclusão
         elif new_status == self.Status.COMPLETED and not self.completed_at:
             self.completed_at = timezone.now()
 
-        self.save(update_fields=["status", "started_at", "completed_at", "updated_at"])
+    def get_transition_update_fields(self):
+        """Inclui campos de timestamp no save da transição."""
+        return ["started_at", "completed_at"]
 
-        StatusTransitionLog.objects.create(
-            content_type=ContentType.objects.get_for_model(self),
-            object_id=self.pk,
-            from_status=old_status,
-            to_status=new_status,
-            user=user,
-            notes=notes,
-        )
+    def transition_to(self, new_status, user=None, notes=""):
+        """
+        Sobrescreve para cascatear o status do contrato ao concluir a OS.
+        A cascata deve ocorrer APÓS o save e log (por isso override ao invés de on_transition).
+        """
+        super().transition_to(new_status, user=user, notes=notes)
 
         # Ao completar, avançar o contrato para Installed
         if new_status == self.Status.COMPLETED:

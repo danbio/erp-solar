@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}Valor Total — {{ proposal.code }}{% endblock title %}
+{% block content %}
+<div class="space-y-6">
+    {% url 'sales:proposal-list' as proposal_list_url %}
+    <c-breadcrumb parent_label="Propostas" :parent_url="proposal_list_url" current_label="Valor Total" />
+
+    {% include "sales/partials/_wizard_stepper.html" with current_step=current_step proposal=proposal %}
+
+    <form method="post" class="space-y-6" novalidate>
+        {% csrf_token %}
+
+        <div class="grid gap-6 lg:grid-cols-3">
+            {# ── Coluna principal (2/3) ─────────────────────────── #}
+            <div class="lg:col-span-2 space-y-6">
+                {# Resumo do sistema #}
+                <div class="card p-6">
+                    <h1 class="text-xl font-bold text-slate-title mb-1">Valor da Proposta</h1>
+                    <p class="text-sm text-slate-text mb-4">
+                        {{ proposal.code }} — {{ proposal.lead.name }}
+                    </p>
+
+                    {# Badges do sistema #}
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="badge badge-success">
+                            {{ proposal.system_kwp }} kWp
+                        </span>
+                        {% if proposal.estimated_generation_kwh %}
+                        <span class="badge badge-info">
+                            {{ proposal.estimated_generation_kwh }} kWh/mês
+                        </span>
+                        {% endif %}
+                        <span class="badge badge-neutral">
+                            {{ items.count }} itens
+                        </span>
+                    </div>
+
+                    {# Lista de itens compacta #}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="border-b border-slate-border text-xs text-slate-muted text-left">
+                                    <th class="pb-2">Item</th>
+                                    <th class="pb-2 text-center">Qtd</th>
+                                    <th class="pb-2 text-right">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items %}
+                                <tr class="border-b border-slate-light">
+                                    <td class="py-2">
+                                        <span class="text-slate-title">{{ item.model_name }}</span>
+                                        <span class="ml-1 text-xs text-slate-muted">({{ item.get_item_type_display }})</span>
+                                    </td>
+                                    <td class="py-2 text-center text-slate-text">{{ item.quantity }}</td>
+                                    <td class="py-2 text-right font-medium text-slate-title">
+                                        R$ {{ item.line_total|floatformat:2|default:"—" }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {# Custos de serviço #}
+                <div class="card p-6">
+                    <h2 class="section-title mb-4">
+                        {% icon "ferramenta_linha" css_class="inline h-4 w-4 mr-1" %}
+                        Custos de Serviço
+                    </h2>
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">
+                                Mão de obra (R$)
+                            </label>
+                            {{ form.labor_cost }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">
+                                Frete (R$)
+                            </label>
+                            {{ form.freight_cost }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">
+                                Projeto elétrico (R$)
+                            </label>
+                            {{ form.project_cost }}
+                        </div>
+                    </div>
+                </div>
+
+                {# Condições comerciais #}
+                <div class="card p-6">
+                    <h2 class="section-title mb-4">
+                        {% icon "arquivo" css_class="inline h-4 w-4 mr-1" %}
+                        Condições Comerciais
+                    </h2>
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">Tipo de proposta</label>
+                            {{ form.proposal_type }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">Desconto (R$)</label>
+                            {{ form.discount }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">Valor da entrada (R$)</label>
+                            {{ form.entry_value }}
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-medium text-slate-text">Condições de pagamento</label>
+                            {{ form.payment_terms }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">Prazo instalação (dias)</label>
+                            {{ form.installation_days }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">Garantia (anos)</label>
+                            {{ form.warranty_years }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">Manutenção anual (R$)</label>
+                            {{ form.annual_maintenance_cost }}
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-xs font-medium text-slate-text">Observações</label>
+                        {{ form.notes }}
+                    </div>
+                </div>
+            </div>
+
+            {# ── Sidebar — Totais ───────────────────────────────── #}
+            <div class="space-y-6">
+                {# Card de totais #}
+                <div class="card border-solar-500 p-6">
+                    <h2 class="section-title text-solar-600 mb-4">Resumo Financeiro</h2>
+                    <dl class="space-y-3 text-sm">
+                        <div class="flex justify-between">
+                            <dt class="text-slate-text">Equipamentos</dt>
+                            <dd class="font-medium text-slate-title">R$ {{ proposal.subtotal|floatformat:2 }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-slate-text">Serviços</dt>
+                            <dd class="font-medium text-slate-title">R$ {{ proposal.service_cost|floatformat:2 }}</dd>
+                        </div>
+                        {% if proposal.discount > 0 %}
+                        <div class="flex justify-between text-danger">
+                            <dt>Desconto</dt>
+                            <dd class="font-medium">- R$ {{ proposal.discount|floatformat:2 }}</dd>
+                        </div>
+                        {% endif %}
+                        <div class="flex justify-between border-t border-slate-border pt-3">
+                            <dt class="font-bold text-slate-title">Valor Total</dt>
+                            <dd class="text-lg font-bold text-solar-600">R$ {{ proposal.total_value|floatformat:2 }}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                {# Economia e retorno #}
+                {% if proposal.monthly_savings > 0 %}
+                <div class="card bg-success/5 border-success/30 p-6">
+                    <h2 class="section-title text-success mb-3">Retorno do Investimento</h2>
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <dt class="text-slate-text">Economia mensal</dt>
+                            <dd class="font-semibold text-success">R$ {{ proposal.monthly_savings|floatformat:2 }}</dd>
+                        </div>
+                        {% if proposal.estimated_generation_kwh %}
+                        <div class="flex justify-between">
+                            <dt class="text-slate-text">Geração mensal</dt>
+                            <dd class="font-medium text-slate-title">{{ proposal.estimated_generation_kwh }} kWh</dd>
+                        </div>
+                        {% endif %}
+                    </dl>
+                </div>
+                {% endif %}
+
+                {# Simulação de pagamento #}
+                {% if payment %}
+                <div class="card p-6">
+                    <h2 class="section-title mb-3">
+                        {% icon "grafico_linha" css_class="inline h-4 w-4 mr-1" %}
+                        Simulação
+                    </h2>
+                    <dl class="space-y-2 text-sm">
+                        {% if payment.payback_months %}
+                        <div class="flex justify-between">
+                            <dt class="text-slate-text">Payback</dt>
+                            <dd class="font-semibold text-slate-title">
+                                {{ payment.payback_months }} meses
+                                ({{ payment.payback_years|floatformat:1 }} anos)
+                            </dd>
+                        </div>
+                        {% endif %}
+                        {% if payment.roi_percent %}
+                        <div class="flex justify-between">
+                            <dt class="text-slate-text">ROI</dt>
+                            <dd class="font-semibold text-success">{{ payment.roi_percent|floatformat:1 }}%</dd>
+                        </div>
+                        {% endif %}
+                    </dl>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {# ── Ações ──────────────────────────────────────────── #}
+        <div class="flex items-center justify-between border-t border-slate-border pt-6">
+            <a href="{% url 'sales:proposal-wizard-step5' proposal.pk %}" class="btn-secondary">
+                {% icon "seta_volta" css_class="h-4 w-4" %}
+                Voltar
+            </a>
+            <button type="submit" class="btn-success">
+                {% icon "confirmacao" css_class="h-4 w-4" %}
+                Finalizar Proposta
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock content %}

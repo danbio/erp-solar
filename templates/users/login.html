@@ -11,6 +11,7 @@
             </div>
             <form method="post" class="space-y-4">
                 {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
                 {% if form.errors %}
                     <div class="rounded-md bg-danger/10 px-4 py-3 text-sm text-danger">Usuário ou senha inválidos. Tente novamente.</div>
                 {% endif %}

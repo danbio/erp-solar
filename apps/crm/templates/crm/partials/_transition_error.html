@@ -1,9 +1,2 @@
-{% load icons %}
-<div id="gate-error"
-     class="rounded-lg border border-danger bg-red-50 p-4 my-2"
-     role="alert">
-    <div class="flex items-center gap-2">
-        {% icon "alerta" css_class="h-5 w-5 text-danger flex-shrink-0" %}
-        <p class="text-sm font-medium text-danger">{{ error }}</p>
-    </div>
-</div>
+<!-- Delega ao componente Cotton — view continua retornando este path -->
+<c-gate-error :error="error" />

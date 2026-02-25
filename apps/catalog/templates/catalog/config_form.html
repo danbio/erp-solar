@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    Configuração Solar — Configurações
+{% endblock title %}
+{% block content %}
+    <div class="space-y-6">
+        <c-breadcrumb>
+        <a href="{% url 'catalog:settings' %}"
+           class="text-slate-muted hover:text-solar-600">Configurações</a>
+        <span class="text-slate-title">Configuração Solar</span>
+        </c-breadcrumb>
+        <c-page-header title="Configuração Solar" subtitle="Parâmetros de dimensionamento, precificação e financiamento usados em todo o sistema." />
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            <!-- ── Tarifa e Energia ──────────────────────────────────────── -->
+            <div class="rounded-xl border border-slate-border bg-white shadow-sm">
+                <div class="border-b border-slate-border px-6 py-4">
+                    <h2 class="flex items-center gap-2 text-base font-semibold text-slate-title">
+                        {% icon "grafico_linha" css_class="h-5 w-5 text-solar-500" %}
+                        Tarifa e Energia
+                    </h2>
+                    <p class="mt-0.5 text-sm text-slate-muted">Valores da distribuidora local usados no cálculo de retorno.</p>
+                </div>
+                <div class="grid gap-5 p-6 sm:grid-cols-2">
+                    {% with field=form.tarifa_kwh %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">
+                                {{ field.label }}
+                                {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.taxa_disponibilidade %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">
+                                {{ field.label }}
+                                {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                </div>
+            </div>
+            <!-- ── Parâmetros Técnicos ───────────────────────────────────── -->
+            <div class="rounded-xl border border-slate-border bg-white shadow-sm">
+                <div class="border-b border-slate-border px-6 py-4">
+                    <h2 class="flex items-center gap-2 text-base font-semibold text-slate-title">
+                        {% icon "ferramenta_linha" css_class="h-5 w-5 text-solar-500" %}
+                        Parâmetros Técnicos
+                    </h2>
+                    <p class="mt-0.5 text-sm text-slate-muted">Dados de irradiação solar e eficiência do sistema para dimensionamento.</p>
+                </div>
+                <div class="grid gap-5 p-6 sm:grid-cols-3">
+                    {% with field=form.hsp %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.fator_perda %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.oversizing_inversor %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                </div>
+            </div>
+            <!-- ── Precificação ──────────────────────────────────────────── -->
+            <div class="rounded-xl border border-slate-border bg-white shadow-sm">
+                <div class="border-b border-slate-border px-6 py-4">
+                    <h2 class="flex items-center gap-2 text-base font-semibold text-slate-title">
+                        {% icon "grafico" css_class="h-5 w-5 text-solar-500" %}
+                        Precificação
+                    </h2>
+                    <p class="mt-0.5 text-sm text-slate-muted">Margens, custos de mão de obra e regras de aprovação de propostas.</p>
+                </div>
+                <div class="grid gap-5 p-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {% with field=form.markup_padrao %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.mao_de_obra_por_kwp %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.frete_fixo %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.projeto_eletrico %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.desconto_avista_pct %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.rwp_minimo %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                </div>
+            </div>
+            <!-- ── Financiamento ─────────────────────────────────────────── -->
+            <div class="rounded-xl border border-slate-border bg-white shadow-sm">
+                <div class="border-b border-slate-border px-6 py-4">
+                    <h2 class="flex items-center gap-2 text-base font-semibold text-slate-title">
+                        {% icon "arquivo" css_class="h-5 w-5 text-solar-500" %}
+                        Financiamento e Parcelamento
+                    </h2>
+                    <p class="mt-0.5 text-sm text-slate-muted">Taxas de juros, carência e limites de parcelas para simulação.</p>
+                </div>
+                <div class="grid gap-5 p-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {% with field=form.carencia_dias %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.taxa_mensal_financiamento %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.taxa_mensal_cartao %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.max_parcelas_financiamento %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.max_parcelas_cartao %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.entrada_minima_pct %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                </div>
+            </div>
+            <!-- ── Proposta ──────────────────────────────────────────────── -->
+            <div class="rounded-xl border border-slate-border bg-white shadow-sm">
+                <div class="border-b border-slate-border px-6 py-4">
+                    <h2 class="flex items-center gap-2 text-base font-semibold text-slate-title">
+                        {% icon "arquivo" css_class="h-5 w-5 text-solar-500" %}
+                        Proposta Comercial
+                    </h2>
+                    <p class="mt-0.5 text-sm text-slate-muted">Configurações padrão das propostas geradas para clientes.</p>
+                </div>
+                <div class="grid gap-5 p-6 sm:grid-cols-2">
+                    {% with field=form.validade_dias %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                </div>
+            </div>
+            <!-- ── Ações ─────────────────────────────────────────────────── -->
+            <div class="flex items-center gap-3">
+                <button type="submit"
+                        class="rounded-lg bg-solar-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-solar-600 transition cursor-pointer">
+                    Salvar Configurações
+                </button>
+                <a href="{% url 'catalog:settings' %}"
+                   class="rounded-lg border border-slate-border px-5 py-2.5 text-sm font-medium text-slate-text hover:bg-gray-50 transition">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+{% endblock content %}

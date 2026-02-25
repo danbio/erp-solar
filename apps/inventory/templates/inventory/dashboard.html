@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    Estoque — Dashboard
+{% endblock title %}
+{% block content %}
+    <div class="space-y-6">
+        {% url 'inventory:stock-entry-create' as entry_create_url %}
+        <c-page-header title="Estoque" subtitle="Visão geral dos saldos e movimentações." :cta_url="entry_create_url" cta_label="Nova Entrada" />
+        {# ── Alertas ─────────────────────────────────────────────────────── #}
+        {% if alerts %}
+            <div class="rounded-xl border border-warning bg-yellow-50 p-4">
+                <div class="flex items-center gap-2 mb-2">
+                    {% icon "alerta_linha" css_class="h-5 w-5 text-warning" %}
+                    <span class="font-semibold text-warning">{{ alerts|length }} produto(s) abaixo do estoque mínimo</span>
+                </div>
+                <ul class="space-y-1 text-sm text-slate-text">
+                    {% for item in alerts %}
+                        <li>
+                            <a href="{% url 'inventory:stock-item-detail' item.pk %}"
+                               class="text-solar-600 hover:underline">{{ item.product }}</a>
+                            — disponível: <strong class="{% if item.is_negative %}text-danger{% else %}text-warning{% endif %}">{{ item.quantity_available }}</strong>
+                            (mínimo: {{ item.minimum_quantity }})
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+        {# ── Cards de resumo ──────────────────────────────────────────────── #}
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div class="card p-5">
+                <p class="text-xs text-slate-muted uppercase tracking-wider">Total de produtos</p>
+                <p class="mt-1 text-3xl font-bold text-slate-title">{{ stock_items|length }}</p>
+            </div>
+            <div class="card p-5">
+                <p class="text-xs text-slate-muted uppercase tracking-wider">Alertas</p>
+                <p class="mt-1 text-3xl font-bold {% if alerts %}text-warning{% else %}text-success{% endif %}">{{ alerts|length }}</p>
+            </div>
+            <div class="card p-5">
+                <p class="text-xs text-slate-muted uppercase tracking-wider">Entradas pendentes</p>
+                <p class="mt-1 text-3xl font-bold text-info">{{ pending_entries }}</p>
+            </div>
+            <div class="card p-5">
+                <p class="text-xs text-slate-muted uppercase tracking-wider">Reservas ativas</p>
+                <p class="mt-1 text-3xl font-bold text-ocean-500">
+                    {% for item in stock_items %}
+                        {% if not forloop.first %}+{% endif %}
+                    {% endfor %}
+                    —
+                </p>
+            </div>
+        </div>
+        {# ── Tabela de saldos ─────────────────────────────────────────────── #}
+        <div class="overflow-hidden rounded-xl border border-slate-border bg-white shadow-sm">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Produto</th>
+                        <th class="hidden px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 md:table-cell">
+                            Categoria
+                        </th>
+                        <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">Em estoque</th>
+                        <th class="hidden px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 md:table-cell">
+                            Reservado
+                        </th>
+                        <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">Disponível</th>
+                        <th class="hidden px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 md:table-cell">
+                            Situação
+                        </th>
+                        <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">Ações</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for item in stock_items %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-3">
+                                <a href="{% url 'inventory:stock-item-detail' item.pk %}"
+                                   class="font-medium text-slate-title hover:text-solar-600">{{ item.product }}</a>
+                                <p class="text-xs text-slate-muted">{{ item.product.supplier.name }}</p>
+                            </td>
+                            <td class="hidden px-4 py-3 text-sm text-slate-text md:table-cell">{{ item.product.get_category_display }}</td>
+                            <td class="px-4 py-3 text-right text-sm font-medium text-slate-title">{{ item.quantity_on_hand }}</td>
+                            <td class="hidden px-4 py-3 text-right text-sm text-slate-text md:table-cell">{{ item.quantity_reserved }}</td>
+                            <td class="px-4 py-3 text-right">{% include "inventory/partials/_stock_badge.html" with stock_item=item only %}</td>
+                            <td class="hidden px-4 py-3 md:table-cell">
+                                {% if item.is_negative %}
+                                    <span class="badge badge-danger">Negativo</span>
+                                {% elif item.is_below_minimum %}
+                                    <span class="badge badge-warning">Baixo</span>
+                                {% else %}
+                                    <span class="badge badge-success">OK</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3 text-right">
+                                <a href="{% url 'inventory:stock-item-detail' item.pk %}"
+                                   class="text-slate-muted hover:text-solar-600 transition">
+                                    {% icon "visualizar_linha" css_class="h-4 w-4" %}
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="px-4 py-12 text-center text-sm text-slate-muted">
+                                Nenhum produto em estoque. Registre uma
+                                <a href="{% url 'inventory:stock-entry-create' %}"
+                                   class="text-solar-600 hover:underline">nota de entrada</a>.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {# ── Atalhos ──────────────────────────────────────────────────────── #}
+        <div class="flex flex-wrap gap-3">
+            <a href="{% url 'inventory:stock-entry-list' %}"
+               class="rounded-lg border border-slate-border bg-white px-4 py-2 text-sm font-medium text-slate-text hover:bg-gray-50 transition">
+                {% icon "lista_linha" css_class="inline h-4 w-4 mr-1" %} Notas de entrada
+            </a>
+            <a href="{% url 'inventory:reservation-list' %}"
+               class="rounded-lg border border-slate-border bg-white px-4 py-2 text-sm font-medium text-slate-text hover:bg-gray-50 transition">
+                {% icon "confirmacao_linha" css_class="inline h-4 w-4 mr-1" %} Reservas
+            </a>
+            {% if request.user.has_perm and request.user.role == 'manager' or request.user.role == 'admin' %}
+                <a href="{% url 'inventory:adjustment' %}"
+                   class="rounded-lg border border-slate-border bg-white px-4 py-2 text-sm font-medium text-slate-text hover:bg-gray-50 transition">
+                    {% icon "editar_linha" css_class="inline h-4 w-4 mr-1" %} Ajuste de inventário
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock content %}

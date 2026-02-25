@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    {% if form.instance.pk %}
+        Editar {{ form.instance.get_full_name|default:form.instance.username }}
+    {% else %}
+        Novo Usuário
+    {% endif %}
+    — Usuários
+{% endblock title %}
+{% block content %}
+    <div class="space-y-6">
+        <c-breadcrumb>
+        <a href="{% url 'users:user-list' %}"
+           class="text-slate-muted hover:text-solar-600">Usuários</a>
+        <span class="text-slate-title">
+            {% if form.instance.pk %}
+                Editar {{ form.instance.get_full_name|default:form.instance.username }}
+            {% else %}
+                Novo Usuário
+            {% endif %}
+        </span>
+        </c-breadcrumb>
+        <div class="rounded-xl border border-slate-border bg-white shadow-sm">
+            <div class="border-b border-slate-border px-6 py-4">
+                <h2 class="text-base font-semibold text-slate-title">
+                    {% if form.instance.pk %}
+                        Dados do Usuário
+                    {% else %}
+                        Criar Novo Usuário
+                    {% endif %}
+                </h2>
+                {% if not form.instance.pk %}
+                    <p class="mt-0.5 text-sm text-slate-muted">
+                        Preencha os dados e defina uma senha inicial. O usuário poderá alterar a senha depois.
+                    </p>
+                {% endif %}
+            </div>
+            <form method="post" class="p-6">
+                {% csrf_token %}
+                {# Dados pessoais #}
+                <div class="mb-6 grid gap-5 sm:grid-cols-2">
+                    {% with field=form.first_name %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.last_name %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.email %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.phone %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                </div>
+                {# Acesso #}
+                <div class="mb-6 grid gap-5 border-t border-slate-border pt-6 sm:grid-cols-2">
+                    {% with field=form.username %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">
+                                {{ field.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                    {% with field=form.role %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="block text-sm font-medium text-slate-title">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                        </div>
+                    {% endwith %}
+                </div>
+                {# Senha (apenas criação) #}
+                {% if not form.instance.pk %}
+                    <div class="mb-6 grid gap-5 border-t border-slate-border pt-6 sm:grid-cols-2">
+                        {% with field=form.password1 %}
+                            <div>
+                                <label for="{{ field.id_for_label }}"
+                                       class="block text-sm font-medium text-slate-title">
+                                    {{ field.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                                {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                            </div>
+                        {% endwith %}
+                        {% with field=form.password2 %}
+                            <div>
+                                <label for="{{ field.id_for_label }}"
+                                       class="block text-sm font-medium text-slate-title">
+                                    {{ field.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ field }}
+                                {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors.0 }}</p>{% endif %}
+                            </div>
+                        {% endwith %}
+                    </div>
+                {% endif %}
+                {# Status #}
+                <div class="mb-6 border-t border-slate-border pt-6">
+                    {% with field=form.is_active %}
+                        <label class="flex cursor-pointer items-center gap-3">
+                            {{ field }}
+                            <span class="text-sm font-medium text-slate-title">Usuário ativo</span>
+                        </label>
+                        <p class="mt-1 text-xs text-slate-muted">Usuários inativos não conseguem fazer login.</p>
+                    {% endwith %}
+                </div>
+                {# Ações #}
+                <div class="flex items-center gap-3 border-t border-slate-border pt-5">
+                    <button type="submit"
+                            class="rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition cursor-pointer">
+                        {% if form.instance.pk %}
+                            Salvar Alterações
+                        {% else %}
+                            Criar Usuário
+                        {% endif %}
+                    </button>
+                    <a href="{% url 'users:user-list' %}"
+                       class="rounded-lg border border-slate-border px-4 py-2 text-sm font-medium text-slate-text hover:bg-gray-50 transition">
+                        Cancelar
+                    </a>
+                    {% if form.instance.pk %}
+                        <a href="{% url 'users:user-set-password' form.instance.pk %}"
+                           class="ml-auto text-sm text-slate-muted hover:text-info transition">
+                            {% icon "senha_linha" css_class="h-4 w-4 inline-block" %}
+                            Redefinir senha
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock content %}

@@ -1,6 +1,7 @@
 from django import forms
 
 from apps.sales.models import Contract
+from apps.users.models import User
 
 from .models import WorkOrder
 
@@ -24,12 +25,14 @@ class WorkOrderForm(forms.Form):
         label="Data agendada",
         widget=forms.DateInput(attrs={"class": INPUT_CSS, "type": "date"}),
     )
-    assigned_to = forms.CharField(
+    assigned_to = forms.ModelChoiceField(
+        queryset=User.objects.filter(
+            role__in=[User.Role.INSTALLER, User.Role.ENGINEER, User.Role.MANAGER]
+        ).order_by("first_name", "last_name"),
         label="Responsável",
         required=False,
-        widget=forms.TextInput(
-            attrs={"class": INPUT_CSS, "placeholder": "Nome do instalador"}
-        ),
+        empty_label="— Selecione o responsável —",
+        widget=forms.Select(attrs={"class": INPUT_CSS}),
     )
     notes = forms.CharField(
         label="Observações técnicas",

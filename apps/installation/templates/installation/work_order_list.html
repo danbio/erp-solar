@@ -1,31 +1,36 @@
 {% extends "base.html" %}
 {% load icons %}
-{% block title %}Instalação — Ordens de Serviço{% endblock %}
+{% block title %}
+    Instalação — Ordens de Serviço
+{% endblock title %}
 {% block content %}
     <div class="space-y-6">
-        <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-title">Ordens de Serviço</h1>
-                <p class="mt-1 text-sm text-slate-text">Gerencie a execução das instalações.</p>
+        {% url 'installation:work-order-create' as wo_create_url %}
+        <c-page-header title="Ordens de Serviço" subtitle="Gerencie a execução das instalações." :cta_url="wo_create_url" cta_label="Nova OS" />
+        <c-filter-pills :choices="status_choices" :current="current_status" />
+        {# Busca por texto livre #}
+        <form method="get" class="flex items-center gap-2">
+            {% if current_status %}<input type="hidden" name="status" value="{{ current_status }}">{% endif %}
+            <div class="relative flex-1 max-w-sm">
+                {% load icons %}
+                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-muted">
+                    {% icon "pesquisar" css_class="h-4 w-4" %}
+                </span>
+                <input type="text"
+                       name="q"
+                       value="{{ current_q }}"
+                       placeholder="Buscar por OS, contrato ou cliente…"
+                       class="block w-full rounded-lg border border-slate-border py-2 pl-9 pr-3 text-sm text-slate-text placeholder-slate-muted focus:border-solar-500 focus:ring-2 focus:ring-solar-500 focus:outline-none">
             </div>
-            <a href="{% url 'installation:work-order-create' %}"
-               class="inline-flex items-center gap-2 rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
-                {% icon "adicionar_linha" css_class="h-4 w-4" %}
-                Nova OS
-            </a>
-        </div>
-        <div class="flex flex-wrap gap-2">
-            <a href="?"
-               class="rounded-full px-3 py-1 text-sm transition {% if not current_status %}bg-solar-500 text-white{% else %}bg-white border border-slate-border text-slate-text hover:bg-slate-bg{% endif %}">
-                Todas
-            </a>
-            {% for sv, sl in status_choices %}
-                <a href="?status={{ sv }}"
-                   class="rounded-full px-3 py-1 text-sm transition {% if current_status == sv %}bg-solar-500 text-white{% else %}bg-white border border-slate-border text-slate-text hover:bg-slate-bg{% endif %}">
-                    {{ sl }}
-                </a>
-            {% endfor %}
-        </div>
+            <button type="submit"
+                    class="rounded-lg bg-solar-500 px-4 py-2 text-sm font-medium text-white hover:bg-solar-600 transition">
+                Buscar
+            </button>
+            {% if current_q %}
+                <a href="?{% if current_status %}status={{ current_status }}{% endif %}"
+                   class="text-sm text-slate-muted hover:text-danger transition">Limpar</a>
+            {% endif %}
+        </form>
         <div class="overflow-hidden rounded-xl border border-slate-border bg-white shadow-sm">
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
@@ -53,15 +58,15 @@
                             <td class="hidden px-4 py-3 text-sm text-slate-text md:table-cell">{{ wo.scheduled_date|date:"d/m/Y" }}</td>
                             <td class="px-4 py-3">
                                 {% if wo.status == "scheduled" %}
-                                    <span class="inline-flex rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">Agendada</span>
+                                    <span class="badge badge-info">Agendada</span>
                                 {% elif wo.status == "in_progress" %}
-                                    <span class="inline-flex rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">Em Execução</span>
+                                    <span class="badge badge-warning">Em Execução</span>
                                 {% elif wo.status == "commissioned" %}
-                                    <span class="inline-flex rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-800">Comissionada</span>
+                                    <span class="badge badge-teal">Comissionada</span>
                                 {% elif wo.status == "completed" %}
-                                    <span class="inline-flex rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Concluída</span>
+                                    <span class="badge badge-success">Concluída</span>
                                 {% elif wo.status == "cancelled" %}
-                                    <span class="inline-flex rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">Cancelada</span>
+                                    <span class="badge badge-danger">Cancelada</span>
                                 {% endif %}
                             </td>
                             <td class="px-4 py-3 text-right">
@@ -84,4 +89,4 @@
             </table>
         </div>
     </div>
-{% endblock %}
+{% endblock content %}

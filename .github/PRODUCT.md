@@ -21,6 +21,35 @@
 | `ticket`               | Chamado de suporte técnico ou solicitação do cliente              |
 | `maintenance_plan`     | Plano de manutenção preventiva do sistema instalado               |
 | `generation_reading`   | Leitura de geração de energia (kWh) para monitoramento            |
+| `supplier`             | Fornecedor de equipamentos (Intelbras, Soollar, etc.)             |
+| `product`              | Item do catálogo de produtos (painel, inversor, estrutura)        |
+| `solar_config`         | Configurações dinâmicas do sistema (tarifa, HSP, markup, taxas)   |
+| `sizing`               | Dimensionamento: cálculo de kWh → kWp → quantidade de módulos     |
+| `rwp`                  | Reais por Watt-pico (R$/Wp) — métrica de precificação do setor    |
+| `hsp`                  | Horas de Sol Pleno — irradiação média diária da região            |
+| `payback`              | Tempo de retorno do investimento em meses                         |
+
+---
+
+## Modelo de negócio — Revenda multi-fornecedor
+
+### Separação de pagamentos
+
+A Optimus opera como **revenda de equipamentos solares**. O fluxo financeiro é dividido:
+
+| Componente                                                        | Quem recebe                           | Como o cliente paga                                             |
+| ----------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------- |
+| **Equipamentos** (painéis, inversor, estrutura, cabos)            | Fornecedor (Intelbras, Soollar, etc.) | Via plataforma do fornecedor (boleto, cartão, financiamento BV) |
+| **Serviços** (instalação, frete, projeto elétrico, monitoramento) | Optimus                               | Entrada + parcelas no cartão, ou à vista                        |
+
+> **Importante**: a proposta ao cliente apresenta um **valor único consolidado** (equipamentos + serviços), mas internamente o ERP rastreia as duas parcelas separadamente.
+
+### Fornecedores
+
+- A empresa trabalha com **múltiplos fornecedores** (Intelbras, Soollar, e outros).
+- Cada fornecedor tem seu próprio catálogo de produtos e preços.
+- **Futuro**: sincronização automática de catálogo via API dos fornecedores.
+- O ERP é a ferramenta que **agrega todos os fornecedores** em uma experiência unificada para o vendedor.
 
 ---
 
@@ -67,6 +96,104 @@
 4. Contrato assinado vincula cliente, proposta e condições financeiras.
 
 **Regra:** uma `Opportunity` pode ter várias `Proposals` (revisões). Apenas uma vira `Contract`.
+
+### 2.1 Dimensionamento fotovoltaico
+
+O sistema suporta **dois caminhos** na mesma tela (híbrido):
+
+- **Caminho automático**: vendedor insere gasto mensal (R$) → sistema consulta tarifa → calcula consumo (kWh) → sugere potência (kWp) → sugere kit.
+- **Caminho manual**: vendedor insere potência (kWp) diretamente → sistema calcula geração estimada e payback.
+
+**Fórmulas:**
+
+```
+consumo_kwh = (gasto_mensal - taxa_disponibilidade) / tarifa_kwh
+kwp_necessario = consumo_kwh / (HSP × 30 × (1 - fator_perda))
+geracao_estimada = kWp × HSP × 30 × (1 - fator_perda)
+economia_mensal = geracao_estimada × tarifa_kwh
+payback_meses = valor_total / economia_mensal
+```
+
+**Parâmetros configuráveis** (via `SolarConfig`, editável pelo admin):
+
+| Parâmetro              | Exemplo (Gurupi/TO) | Descrição                             |
+| ---------------------- | ------------------- | ------------------------------------- |
+| `tarifa_kwh`           | R$ 0,85             | Tarifa da distribuidora (Energisa TO) |
+| `taxa_disponibilidade` | R$ 50,00            | Custo mínimo da conta de luz          |
+| `hsp`                  | 5.2                 | Horas de Sol Pleno da região          |
+| `fator_perda`          | 0.20                | Perdas do sistema (20%)               |
+| `oversizing_inversor`  | 1.2                 | Fator de oversizing do inversor       |
+
+**Sugestão automática de kit:**
+
+1. Sistema seleciona painel ativo com maior potência → calcula quantidade: `ceil(kWp × 1000 / potencia_painel_w)`.
+2. Calcula potência DC total → sugere inversor: `potência ≥ DC / oversizing_factor`.
+3. Adiciona estrutura de fixação na proporção 1:1 com módulos.
+4. Vendedor pode remover sugestão e personalizar livremente.
+
+### 2.2 Precificação e composição de preço
+
+**Estrutura de custos:**
+
+```
+custo_equipamentos = Σ(produto.preco_custo × quantidade)
+custo_servicos = mao_de_obra + frete + projeto_eletrico + outros
+valor_total = (custo_equipamentos × (1 + markup)) + custo_servicos
+valor_avista = valor_total × (1 - desconto_avista_pct)
+```
+
+**Trava de segurança (R$/Wp mínimo):**
+
+- Se `valor_avista / (kWp × 1000) < rwp_minimo`, a proposta entra em status `awaiting_approval`.
+- Vendedor **não pode enviar** nem gerar resumo até aprovação do gerente.
+
+**Catálogo de produtos:**
+
+- Produtos cadastrados por fornecedor (`Supplier`), com preço de custo e venda sugerido.
+- Vendedor seleciona itens do catálogo ou insere manualmente.
+- Futuro: sincronização automática via API dos fornecedores.
+
+**Parâmetros de precificação** (via `SolarConfig`):
+
+| Parâmetro             | Exemplo    | Descrição                          |
+| --------------------- | ---------- | ---------------------------------- |
+| `markup_padrao`       | 0.30 (30%) | Margem padrão sobre equipamentos   |
+| `mao_de_obra_por_kwp` | R$ 500/kWp | Custo de MO de instalação          |
+| `desconto_avista_pct` | 0.07 (7%)  | Desconto para pagamento à vista    |
+| `rwp_minimo`          | R$ 3,50/Wp | Piso de preço (trava de segurança) |
+
+### 2.3 Formas de pagamento
+
+A proposta apresenta **três modalidades** ao cliente:
+
+1. **À vista**: valor com desconto (boleto/PIX).
+2. **Financiamento bancário** (ex: BV): carência de 90 dias, 12 a 60 parcelas.
+3. **Entrada + cartão de crédito**: entrada fixa + até 21 parcelas com juros.
+
+**Tabelas de parcelas**: calculadas automaticamente com base nas taxas configuradas em `SolarConfig`.
+
+### 2.4 Saídas da proposta
+
+| Saída                      | Descrição                                                       | Implementação                        |
+| -------------------------- | --------------------------------------------------------------- | ------------------------------------ |
+| **Resumo WhatsApp**        | Texto formatado para copiar e enviar (modelo padrão da empresa) | Botão "Copiar resumo" na proposta    |
+| **PDF profissional**       | Documento completo com dados técnicos, payback, termo de aceite | WeasyPrint (HTML→PDF server-side)    |
+| **Link de aceite digital** | Cliente assina digitalmente via link público com token UUID     | Já implementado (`ContractSignView`) |
+
+### 2.5 Fluxo de status da proposta
+
+```
+DRAFT ──► AWAITING_APPROVAL ──► (gerente aprova) ──► DRAFT
+  │                                                     │
+  └──────────────────────────────────────────────────────┘
+  │
+  └──► SENT ──► ACCEPTED ──► Cria Contract automaticamente
+         │
+         ├──► REJECTED
+         └──► EXPIRED (automático via valid_until)
+```
+
+`AWAITING_APPROVAL`: ativado automaticamente quando R$/Wp < mínimo configurado.
 
 ### 3. Engenharia
 

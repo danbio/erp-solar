@@ -1,0 +1,29 @@
+<!-- Botão universal: slot (conteúdo), variant, type, href, icon, icon_right, disabled -->
+<!-- variant: "primary" (padrão) | "secondary" | "success" | "danger" | "ghost" -->
+<!-- href: renderiza <a>, sem href: renderiza <button> -->
+<c-vars variant="primary" type="button" href="" icon="" icon_right="" disabled="false" />
+{% load icons %}
+{% if href %}
+    <a href="{{ href }}"
+       class="{% if variant == 'danger' %}btn-danger{% elif variant == 'success' %}btn-success{% elif variant == 'secondary' %}btn-secondary{% elif variant == 'ghost' %}btn-ghost{% else %}btn-primary{% endif %}">
+        {% if icon %}
+            {% icon icon css_class="h-4 w-4" %}
+        {% endif %}
+        {{ slot }}
+        {% if icon_right %}
+            {% icon icon_right css_class="h-4 w-4" %}
+        {% endif %}
+    </a>
+{% else %}
+    <button type="{{ type }}"
+            {% if disabled == "true" %}disabled{% endif %}
+            class="{% if variant == 'danger' %}btn-danger{% elif variant == 'success' %}btn-success{% elif variant == 'secondary' %}btn-secondary{% elif variant == 'ghost' %}btn-ghost{% else %}btn-primary{% endif %}{% if disabled == 'true' %} opacity-50 cursor-not-allowed{% endif %}">
+        {% if icon %}
+            {% icon icon css_class="h-4 w-4" %}
+        {% endif %}
+        {{ slot }}
+        {% if icon_right %}
+            {% icon icon_right css_class="h-4 w-4" %}
+        {% endif %}
+    </button>
+{% endif %}

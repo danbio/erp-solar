@@ -4,7 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="description"
-              content="ERP completo para empresas de energia solar, cobrindo operação de ponta a ponta: leads, vendas, engenharia, faturamento, instalação e pós-venda.">
+              content="ERP completo para revenda de Energia Solar, cobrindo operação de ponta a ponta.">
         <meta name="keywords"
               content="ERP, energia solar, CRM, faturamento, instalação, pós-venda">
         <title>
@@ -33,24 +33,59 @@
                         <div class="flex items-center gap-3">
                             <span class="text-xl font-bold text-solar-500">☀ ERP Solar</span>
                         </div>
-                        <!-- Menu principal -->
+                        <!-- Botão hamburger (visível apenas em mobile < md) -->
+                        <button id="mobile-menu-btn"
+                                type="button"
+                                class="inline-flex items-center justify-center rounded-md p-2 text-gray-300 hover:bg-ocean-700 hover:text-white focus:outline-none md:hidden"
+                                aria-controls="mobile-menu"
+                                aria-expanded="false"
+                                onclick="document.getElementById('mobile-menu').classList.toggle('hidden');
+                                         this.querySelector('.icon-open').classList.toggle('hidden');
+                                         this.querySelector('.icon-close').classList.toggle('hidden');
+                                         this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') === 'false' ? 'true' : 'false');">
+                            <span class="sr-only">Abrir menu</span>
+                            <!-- Ícone hamburger (3 linhas) -->
+                            <svg class="icon-open h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                            </svg>
+                            <!-- Ícone X (fechar) — hidden por padrão -->
+                            <svg class="icon-close hidden h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                        <!-- Menu principal (desktop, visível em md+) -->
                         <div class="hidden md:flex md:items-center md:gap-1">
                             <a href="{% url 'core:home' %}"
                                class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Início</a>
                             {% if user.is_authenticated %}
                                 <a href="{% url 'crm:lead-list' %}"
                                    class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">CRM</a>
+                                <a href="{% url 'catalog:product-list' %}"
+                                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Catálogo</a>
                                 <a href="{% url 'sales:contract-list' %}"
                                    class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Vendas</a>
+                                <a href="{% url 'sales:proposal-list' %}"
+                                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Propostas</a>
                                 <a href="{% url 'billing:invoice-list' %}"
                                    class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Faturamento</a>
                                 <a href="{% url 'installation:work-order-list' %}"
                                    class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Instalação</a>
+                                <a href="{% url 'inventory:dashboard' %}"
+                                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Estoque</a>
+                                {% if user.is_superuser or user.role == 'admin' or user.role == 'manager' %}
+                                    <a href="{% url 'catalog:settings' %}"
+                                       class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Configurações</a>
+                                {% endif %}
                                 <span class="ml-4 border-l border-ocean-500 pl-4 text-sm text-gray-400">
                                     {{ user.get_short_name|default:user.username }}
                                 </span>
-                                <a href="{% url 'users:logout' %}"
-                                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Sair</a>
+                                <form method="post" action="{% url 'users:logout' %}" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition cursor-pointer">
+                                        Sair
+                                    </button>
+                                </form>
                             {% else %}
                                 <a href="{% url 'users:login' %}"
                                    class="rounded-md bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
@@ -60,12 +95,58 @@
                         </div>
                     </div>
                 </div>
+                <!-- ─── Menu mobile (hidden por padrão, toggle via JS) ─── -->
+                <div id="mobile-menu" class="hidden border-t border-ocean-500/50 md:hidden">
+                    <div class="space-y-1 px-4 pb-4 pt-3">
+                        <a href="{% url 'core:home' %}"
+                           class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Início</a>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'crm:lead-list' %}"
+                               class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">CRM</a>
+                            <a href="{% url 'catalog:product-list' %}"
+                               class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Catálogo</a>
+                            <a href="{% url 'sales:contract-list' %}"
+                               class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Vendas</a>
+                            <a href="{% url 'sales:proposal-list' %}"
+                               class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Propostas</a>
+                            <a href="{% url 'billing:invoice-list' %}"
+                               class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Faturamento</a>
+                            <a href="{% url 'installation:work-order-list' %}"
+                               class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Instalação</a>
+                            <a href="{% url 'inventory:dashboard' %}"
+                               class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Estoque</a>
+                            {% if user.is_superuser or user.role == 'admin' or user.role == 'manager' %}
+                                <a href="{% url 'catalog:settings' %}"
+                                   class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition">Configurações</a>
+                            {% endif %}
+                            <!-- Separador + usuário e logout -->
+                            <div class="mt-3 border-t border-ocean-500/40 pt-3">
+                                <span class="block px-3 py-1 text-sm text-gray-400">
+                                    {{ user.get_short_name|default:user.username }}
+                                </span>
+                                <form method="post" action="{% url 'users:logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="mt-1 block w-full rounded-md px-3 py-2 text-left text-base font-medium text-gray-300 hover:bg-ocean-700 hover:text-white transition cursor-pointer">
+                                        Sair
+                                    </button>
+                                </form>
+                            </div>
+                        {% else %}
+                            <a href="{% url 'users:login' %}"
+                               class="mt-2 block rounded-md bg-solar-500 px-4 py-2 text-center text-base font-semibold text-white hover:bg-solar-600 transition">
+                                Entrar
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
             </nav>
             <!-- ─── Mensagens flash ──────────────────────────────────── -->
             {% if messages %}
                 <div class="mx-auto max-w-7xl px-4 pt-4">
                     {% for message in messages %}
-                        <div class="mb-2 rounded-md px-4 py-3 text-sm {% if message.tags == 'success' %}bg-success/10 text-success {% elif message.tags == 'error' %}bg-danger/10 text-danger {% elif message.tags == 'warning' %}bg-warning/10 text-warning {% else %}bg-info/10 text-info{% endif %}">
+                        <div data-auto-dismiss
+                             class="mb-2 rounded-md px-4 py-3 text-sm {% if message.tags == 'success' %}bg-success/10 text-success {% elif message.tags == 'error' %}bg-danger/10 text-danger {% elif message.tags == 'warning' %}bg-warning/10 text-warning {% else %}bg-info/10 text-info{% endif %}">
                             {{ message }}
                         </div>
                     {% endfor %}
@@ -77,14 +158,129 @@
                 {% endblock content %}
             </main>
             <!-- ─── Footer ───────────────────────────────────────────── -->
-            <footer class="mt-auto border-t border-slate-border bg-white">
-                <div class="mx-auto max-w-7xl px-4 py-6 text-center text-sm text-slate-text">
-                    © {% now "Y" %} Optimus — ERP Solar. Todos os direitos reservados.
+            <footer class="relative mt-auto overflow-hidden bg-ocean-600">
+                <!-- Linha de acento superior -->
+                <div class="h-0.5 w-full bg-linear-to-r from-solar-500 via-solar-300 to-transparent"></div>
+                <!-- ── Logo como background cobrindo todo o footer ── -->
+                {% load static %}
+                <div class="pointer-events-none absolute inset-0 flex items-center justify-center select-none overflow-hidden">
+                    <img src="{% static 'images/logo.png' %}"
+                         alt=""
+                         width="800"
+                         height="200"
+                         aria-hidden="true"
+                         class="footer-logo-float h-auto w-3/4 max-w-2xl object-contain brightness-0 invert opacity-25">
+                </div>
+                <!-- Gradiente leve — preserva legibilidade sem sufocar o logo -->
+                <div class="pointer-events-none absolute inset-0 bg-linear-to-r from-ocean-600/80 via-transparent to-ocean-600/80">
+                </div>
+                <!-- ── Conteúdo principal ── -->
+                <div class="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
+                        <!-- Col 1 — Marca + Sistema -->
+                        <div class="footer-col-1 space-y-5">
+                            <img src="{% static 'images/logo.png' %}"
+                                 alt="ERP Solar"
+                                 width="200"
+                                 height="32"
+                                 class="h-8 w-auto brightness-0 invert opacity-90">
+                            <p class="max-w-xs text-sm leading-relaxed text-white/60">
+                                Solução completa para revendas de energia solar —
+                                do lead à manutenção.
+                            </p>
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-solar-500/40 bg-solar-500/10 px-3 py-1 text-xs font-medium text-solar-300">
+                                ☀ Energia Solar
+                            </span>
+                            <!-- Status do sistema -->
+                            <ul class="space-y-2 pt-2 text-xs">
+                                <li class="flex items-center gap-2 text-white/50">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-white/25"></span>
+                                    Django 6 + HTMX 2 · Tailwind CSS 4
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="animate-pulse-soft h-1.5 w-1.5 rounded-full bg-solar-500"></span>
+                                    <span class="font-medium text-solar-300">Sistema online</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <!-- Col 2 — Módulos -->
+                        <div class="footer-col-2">
+                            <h3 class="mb-5 text-xs font-semibold uppercase tracking-widest text-white/40">Módulos</h3>
+                            <nav class="grid grid-cols-2 gap-x-6 gap-y-3">
+                                {% if user.is_authenticated %}
+                                    <a href="{% url 'crm:lead-list' %}"
+                                       class="footer-link text-sm text-white/65">CRM</a>
+                                    <a href="{% url 'catalog:product-list' %}"
+                                       class="footer-link text-sm text-white/65">Catálogo</a>
+                                    <a href="{% url 'sales:proposal-list' %}"
+                                       class="footer-link text-sm text-white/65">Propostas</a>
+                                    <a href="{% url 'sales:contract-list' %}"
+                                       class="footer-link text-sm text-white/65">Contratos</a>
+                                    <a href="{% url 'billing:invoice-list' %}"
+                                       class="footer-link text-sm text-white/65">Faturamento</a>
+                                    <a href="{% url 'installation:work-order-list' %}"
+                                       class="footer-link text-sm text-white/65">Instalação</a>
+                                    <a href="{% url 'inventory:dashboard' %}"
+                                       class="footer-link text-sm text-white/65">Estoque</a>
+                                {% else %}
+                                    <a href="{% url 'core:home' %}"
+                                       class="footer-link text-sm text-white/65">Início</a>
+                                    <a href="{% url 'users:login' %}"
+                                       class="footer-link text-sm text-white/65">Entrar</a>
+                                {% endif %}
+                            </nav>
+                        </div>
+                        <!-- Col 3 — Localização + Mapa -->
+                        <div class="footer-col-3 space-y-3">
+                            <h3 class="text-xs font-semibold uppercase tracking-widest text-white/40">Onde estamos</h3>
+                            <!-- Mapa -->
+                            <div class="overflow-hidden rounded-xl border border-white/10 shadow-xl ring-1 ring-inset ring-white/5">
+                                <iframe src="https://maps.google.com/maps?q=R.+S-15,+178,+Parque+Sol+Nascente,+Gurupi,+TO,+77425-100&output=embed&z=16"
+                                        width="100%"
+                                        height="190"
+                                        class="block w-full border-0"
+                                        allowfullscreen
+                                        loading="lazy"
+                                        referrerpolicy="no-referrer-when-downgrade"
+                                        title="Localização Optimus ERP Solar"></iframe>
+                                <!-- Endereço abaixo do mapa -->
+                                <div class="flex items-start gap-2 bg-white/5 px-3 py-2.5 backdrop-blur-sm">
+                                    <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-solar-400"
+                                         fill="currentColor"
+                                         viewBox="0 0 20 20"
+                                         aria-hidden="true">
+                                        <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                                    </svg>
+                                    <div>
+                                        <p class="text-xs font-medium text-white/70">R. S-15, 178 — Parque Sol Nascente</p>
+                                        <p class="text-xs text-white/45">Gurupi · TO · 77425-100</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Barra inferior -->
+                    <div class="footer-col-3 mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 sm:flex-row">
+                        <p class="text-xs text-white/35">© {% now "Y" %} Optimus — ERP Solar. Todos os direitos reservados.</p>
+                        <a href="https://maps.app.goo.gl/5W1HhNMcn7bx55qA8"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="text-xs text-white/25 transition hover:text-white/50">Ver no Google Maps ↗</a>
+                    </div>
                 </div>
             </footer>
         {% endblock body %}
         <!-- HTMX -->
         <script src="{% static 'js/htmx.min.js' %}"></script>
+        <script>
+            // Permite que respostas 422 (validação) troquem o conteúdo para exibir erros
+            htmx.config.responseHandling = [
+                {code: "204", swap: false},
+                {code: "[23]..", swap: true},
+                {code: "422", swap: true, error: false},
+                {code: "[45]..", swap: false, error: true}
+            ];
+        </script>
         {% block extra_js %}
         {% endblock extra_js %}
     </body>

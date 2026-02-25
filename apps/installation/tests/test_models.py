@@ -10,7 +10,7 @@ User = get_user_model()
 
 
 def setup_fixtures():
-    user = User.objects.create_user(
+    user = User.objects.create_user(  # type: ignore[attr-defined]
         username="installer_test", password="pass", role="installer"
     )
     lead = Lead.objects.create(
@@ -28,7 +28,7 @@ class WorkOrderGateTest(TestCase):
     def setUp(self):
         self.user, self.lead = setup_fixtures()
 
-    def _contract(self, status, payment_entry_status="pending"):
+    def _contract(self, status, payment_entry_status="pending", **kwargs):
         return Contract.objects.create(
             lead=self.lead,
             kwp=5,
@@ -37,6 +37,7 @@ class WorkOrderGateTest(TestCase):
             status=status,
             payment_entry_status=payment_entry_status,
             created_by=self.user,
+            **kwargs,
         )
 
     def test_cannot_create_work_order_for_invoiced_contract(self):
@@ -83,13 +84,33 @@ class WorkOrderGateTest(TestCase):
         contract = self._contract(
             Contract.Status.READY_TO_INSTALL,
             Contract.PaymentEntryStatus.CONFIRMED,
+            payment_complement_status=Contract.PaymentEntryStatus.CONFIRMED,
+            sign_status=Contract.ContractSignStatus.SIGNED,
         )
         wo = create_work_order(
             contract=contract, scheduled_date=timezone.now().date(), user=self.user
         )
+        # Gate exige instalador atribuído antes de iniciar execução
+        wo.assigned_to = self.user
+        wo.save(update_fields=["assigned_to"])
         wo.transition_to(WorkOrder.Status.IN_PROGRESS, user=self.user)
         wo.transition_to(WorkOrder.Status.COMMISSIONED, user=self.user)
         wo.transition_to(WorkOrder.Status.COMPLETED, user=self.user)
 
         contract.refresh_from_db()
         self.assertEqual(contract.status, Contract.Status.INSTALLED)
+
+    def test_cannot_start_work_order_without_assigned_installer(self):
+        """Gate bloqueia transição SCHEDULED→IN_PROGRESS sem instalador atribuído."""
+        contract = self._contract(
+            Contract.Status.READY_TO_INSTALL,
+            Contract.PaymentEntryStatus.CONFIRMED,
+        )
+        wo = create_work_order(
+            contract=contract, scheduled_date=timezone.now().date(), user=self.user
+        )
+        # assigned_to é None por padrão
+        self.assertIsNone(wo.assigned_to)
+        with self.assertRaises(ValueError) as ctx:
+            wo.transition_to(WorkOrder.Status.IN_PROGRESS, user=self.user)
+        self.assertIn("responsável", str(ctx.exception).lower())

@@ -1,23 +1,16 @@
 {% extends "base.html" %}
 {% load icons %}
-{% block title %}Contratos — Vendas{% endblock %}
+{% block title %}
+    Contratos — Vendas
+{% endblock title %}
 {% block content %}
     <div class="space-y-6">
-        <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-title">Contratos</h1>
-                <p class="mt-1 text-sm text-slate-text">Acompanhe o ciclo de vida de cada projeto.</p>
-            </div>
-            <a href="{% url 'sales:contract-create' %}"
-               class="inline-flex items-center gap-2 rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
-                {% icon "adicionar_linha" css_class="h-4 w-4" %}
-                Novo Contrato
-            </a>
-        </div>
+        {% url 'sales:contract-create' as contract_create_url %}
+        <c-page-header title="Contratos" subtitle="Acompanhe o ciclo de vida de cada projeto." :cta_url="contract_create_url" cta_label="Novo Contrato" />
         {# Alerta de gate bloqueado #}
         {% if gate_blocked_count %}
             <div class="flex items-center gap-3 rounded-xl border border-warning bg-yellow-50 p-4">
-                {% icon "alerta" css_class="h-5 w-5 text-warning flex-shrink-0" %}
+                {% icon "alerta" css_class="h-5 w-5 text-warning shrink-0" %}
                 <p class="text-sm text-yellow-800">
                     <strong>{{ gate_blocked_count }} contrato{{ gate_blocked_count|pluralize }}</strong>
                     aguardando confirmação de entrada para prosseguir para instalação.
@@ -27,18 +20,30 @@
             </div>
         {% endif %}
         {# Filtro de status #}
-        <div class="flex flex-wrap gap-2">
-            <a href="?"
-               class="rounded-full px-3 py-1 text-sm transition {% if not current_status %}bg-solar-500 text-white{% else %}bg-white border border-slate-border text-slate-text hover:bg-slate-bg{% endif %}">
-                Todos
-            </a>
-            {% for status_value, status_label in status_choices %}
-                <a href="?status={{ status_value }}"
-                   class="rounded-full px-3 py-1 text-sm transition {% if current_status == status_value %}bg-solar-500 text-white{% else %}bg-white border border-slate-border text-slate-text hover:bg-slate-bg{% endif %}">
-                    {{ status_label }}
-                </a>
-            {% endfor %}
-        </div>
+        <c-filter-pills :choices="status_choices" :current="current_status" all_label="Todos" />
+        {# Busca por texto livre #}
+        <form method="get" class="flex items-center gap-2">
+            {% if current_status %}<input type="hidden" name="status" value="{{ current_status }}">{% endif %}
+            <div class="relative flex-1 max-w-sm">
+                {% load icons %}
+                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-muted">
+                    {% icon "pesquisar" css_class="h-4 w-4" %}
+                </span>
+                <input type="text"
+                       name="q"
+                       value="{{ current_q }}"
+                       placeholder="Buscar por código, cliente ou e-mail…"
+                       class="block w-full rounded-lg border border-slate-border py-2 pl-9 pr-3 text-sm text-slate-text placeholder-slate-muted focus:border-solar-500 focus:ring-2 focus:ring-solar-500 focus:outline-none">
+            </div>
+            <button type="submit"
+                    class="rounded-lg bg-solar-500 px-4 py-2 text-sm font-medium text-white hover:bg-solar-600 transition">
+                Buscar
+            </button>
+            {% if current_q %}
+                <a href="?{% if current_status %}status={{ current_status }}{% endif %}"
+                   class="text-sm text-slate-muted hover:text-danger transition">Limpar</a>
+            {% endif %}
+        </form>
         {# Tabela #}
         <div class="overflow-hidden rounded-xl border border-slate-border bg-white shadow-sm">
             <table class="min-w-full divide-y divide-gray-200">
@@ -83,4 +88,4 @@
             </table>
         </div>
     </div>
-{% endblock %}
+{% endblock content %}

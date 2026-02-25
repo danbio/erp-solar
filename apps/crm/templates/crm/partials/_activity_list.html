@@ -1,0 +1,23 @@
+{% load icons %}
+{# Seção completa de atividades: formulário + timeline. hx-target="outerHTML" #}
+<div id="activity-section" class="card p-6 space-y-4">
+    <h2 class="section-title">Atividades</h2>
+    {# Formulário de nova atividade #}
+    <details class="group">
+        <summary class="flex cursor-pointer items-center gap-2 text-sm font-medium text-solar-600 hover:text-solar-700 select-none list-none">
+            {% icon "adicionar_linha" css_class="h-4 w-4" %}
+            Registrar atividade
+        </summary>
+        <div class="mt-3">{% include "crm/partials/_activity_form.html" %}</div>
+    </details>
+    {# Timeline #}
+    {% if activities %}
+        <ol class="space-y-4 divide-y divide-slate-border/50">
+            {% for activity in activities %}
+                <li class="{% if not forloop.first %}pt-4{% endif %}">{% include "crm/partials/_activity_item.html" %}</li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        <p class="text-sm text-slate-muted text-center py-4">Nenhuma atividade registrada ainda.</p>
+    {% endif %}
+</div>

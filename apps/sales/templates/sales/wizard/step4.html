@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    Inversores — {{ proposal.code }}
+{% endblock title %}
+{% block content %}
+    <div class="space-y-6">
+        {% url 'sales:proposal-list' as proposal_list_url %}
+        <c-breadcrumb parent_label="Propostas" :parent_url="proposal_list_url" current_label="Inversores" />
+        {% include "sales/partials/_wizard_stepper.html" with current_step=current_step proposal=proposal %}
+        <form method="post" id="step4-form" class="space-y-6" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="inverter_data" id="id_inverter_data" value="[]">
+            <div class="card p-6 lg:p-8">
+                <h1 class="text-xl font-bold text-slate-title mb-1">Selecione os Inversores</h1>
+                <p class="text-sm text-slate-text mb-2">
+                    Sistema: <strong class="text-solar-500">{{ proposal.system_kwp }} kWp</strong>
+                    — Selecione inversor(es) que cubram a potência do sistema.
+                </p>
+                {% if form_errors %}
+                    <div class="mb-4 rounded-md bg-danger/10 px-4 py-3 text-sm text-danger">
+                        {% for field, errors in form_errors.items %}
+                            {% for error in errors %}<p>{{ error }}</p>{% endfor %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {# ── Resumo de potência ────────────────────────────── #}
+                <div class="mb-6 rounded-lg bg-slate-bg px-4 py-3">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-slate-text">Potência total dos inversores:</span>
+                        <span id="inv-total-kw" class="font-bold text-slate-title">0 kW</span>
+                    </div>
+                    <div class="mt-1 h-2 w-full rounded-full bg-slate-border">
+                        <div id="inv-progress-bar"
+                             class="h-2 w-0 rounded-full bg-solar-500 transition-all"></div>
+                    </div>
+                    <p id="inv-status" class="mt-1 text-xs text-slate-text"></p>
+                </div>
+                {# ── Cards de inversores ───────────────────────────── #}
+                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {% for inv in inverters %}
+                        <div class="inverter-card rounded-xl border border-slate-border bg-white p-5 transition hover:border-solar-300 hover:shadow-md {% if inv.pk == recommended.pk %}ring-2 ring-solar-500/20{% endif %}"
+                             data-inv-id="{{ inv.pk }}"
+                             data-inv-power="{{ inv.power_w }}">
+                            {# Badge recomendado #}
+                            {% if inv.pk == recommended.pk %}
+                                <div class="mb-3">
+                                    <span class="badge badge-success">
+                                        {% icon "confirmacao" css_class="h-3 w-3" %}
+                                        Recomendado
+                                    </span>
+                                </div>
+                            {% endif %}
+                            {# Info do inversor #}
+                            <div class="mb-3 flex items-center gap-3">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ocean-500/10 text-ocean-500">
+                                    {% icon "roteador" css_class="h-5 w-5" %}
+                                </span>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-title">{{ inv.brand }}</p>
+                                    <p class="text-xs text-slate-text">{{ inv.model_name }}</p>
+                                </div>
+                            </div>
+                            {# Especificações #}
+                            <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+                                <div class="rounded-md bg-slate-bg px-2 py-1.5">
+                                    <span class="text-slate-muted">Potência</span>
+                                    <p class="font-semibold text-slate-title">{{ inv.power_w }}W</p>
+                                </div>
+                                {% if inv.phase_type %}
+                                    <div class="rounded-md bg-slate-bg px-2 py-1.5">
+                                        <span class="text-slate-muted">Fase</span>
+                                        <p class="font-semibold text-slate-title">{{ inv.get_phase_type_display }}</p>
+                                    </div>
+                                {% endif %}
+                                {% if inv.mppt %}
+                                    <div class="rounded-md bg-slate-bg px-2 py-1.5">
+                                        <span class="text-slate-muted">MPPT</span>
+                                        <p class="font-semibold text-slate-title">{{ inv.mppt }}</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            {# Preço + controle de quantidade #}
+                            <div class="flex items-center justify-between border-t border-slate-border pt-3">
+                                <span class="text-sm font-bold text-solar-600">R$ {{ inv.get_sale_price }}</span>
+                                <div class="flex items-center rounded-lg border border-slate-border">
+                                    <button type="button"
+                                            onclick="adjustInv({{ inv.pk }}, -1)"
+                                            class="px-2.5 py-1.5 text-sm text-slate-text hover:text-solar-500 transition">
+                                        −
+                                    </button>
+                                    <input type="number"
+                                           id="inv-qty-{{ inv.pk }}"
+                                           min="0"
+                                           value="{% if current_items %}{% for k, v in current_items.items %}{% if k == inv.pk %}{{ v }}{% endif %}{% endfor %}{% else %}0{% endif %}"
+                                           class="w-12 border-x border-slate-border py-1.5 text-center text-sm font-semibold text-slate-title focus:outline-none"
+                                           onchange="updateInvData()">
+                                    <button type="button"
+                                            onclick="adjustInv({{ inv.pk }}, 1)"
+                                            class="px-2.5 py-1.5 text-sm text-slate-text hover:text-solar-500 transition">
+                                        +
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="col-span-full py-12 text-center text-slate-muted">
+                            {% icon "alerta_linha" css_class="mx-auto h-8 w-8 mb-2" %}
+                            <p>Nenhum inversor ativo no catálogo.</p>
+                            <a href="{% url 'catalog:product-list' %}" class="btn-secondary mt-4">Ir ao Catálogo</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {# ── Ações ──────────────────────────────────────────── #}
+            <div class="flex items-center justify-between border-t border-slate-border pt-6">
+                <a href="{% url 'sales:proposal-wizard-step3' proposal.pk %}"
+                   class="btn-secondary">
+                    {% icon "seta_volta" css_class="h-4 w-4" %}
+                    Voltar
+                </a>
+                <button type="submit" class="btn-primary" id="btn-next-inv">
+                    Próximo: Solução Completa
+                    {% icon "seta_frente" css_class="h-4 w-4" %}
+                </button>
+            </div>
+        </form>
+    </div>
+    <script>
+const systemKw = parseFloat("{{ proposal.system_kwp|default:'0' }}".replace(",", "."));
+
+function adjustInv(invId, delta) {
+    const input = document.getElementById('inv-qty-' + invId);
+    let val = parseInt(input.value || 0) + delta;
+    if (val < 0) val = 0;
+    input.value = val;
+    updateInvData();
+}
+
+function updateInvData() {
+    const cards = document.querySelectorAll('.inverter-card');
+    const selections = [];
+    let totalW = 0;
+
+    cards.forEach(card => {
+        const invId = card.dataset.invId;
+        const power = parseInt(card.dataset.invPower);
+        const qty = parseInt(document.getElementById('inv-qty-' + invId).value || 0);
+        if (qty > 0) {
+            selections.push({id: parseInt(invId), qty: qty});
+            totalW += power * qty;
+        }
+    });
+
+    document.getElementById('id_inverter_data').value = JSON.stringify(selections);
+
+    // Update progress bar
+    const totalKw = (totalW / 1000).toFixed(2);
+    document.getElementById('inv-total-kw').textContent = totalKw + ' kW';
+
+    const pct = systemKw > 0 ? Math.min((totalKw / systemKw) * 100, 120) : 0;
+    const bar = document.getElementById('inv-progress-bar');
+    bar.style.width = Math.min(pct, 100) + '%';
+
+    const status = document.getElementById('inv-status');
+    if (totalW === 0) {
+        status.textContent = 'Selecione pelo menos um inversor.';
+        bar.classList.remove('bg-success', 'bg-danger');
+        bar.classList.add('bg-solar-500');
+    } else if (totalKw < systemKw * 0.8) {
+        status.textContent = '⚠ Potência insuficiente para o sistema.';
+        bar.classList.remove('bg-success', 'bg-solar-500');
+        bar.classList.add('bg-danger');
+    } else {
+        status.textContent = '✓ Potência adequada.';
+        bar.classList.remove('bg-danger', 'bg-solar-500');
+        bar.classList.add('bg-success');
+    }
+}
+
+updateInvData();
+    </script>
+{% endblock content %}

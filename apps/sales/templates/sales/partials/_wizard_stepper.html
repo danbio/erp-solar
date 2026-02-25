@@ -1,0 +1,151 @@
+{% comment %}
+Stepper horizontal para o wizard de propostas.
+Incluir via: {% include "sales/partials/_wizard_stepper.html" with current_step=2 proposal=proposal %}
+{% endcomment %}
+{% load icons %}
+
+<nav aria-label="Progresso da proposta" class="mb-8">
+  <ol class="flex items-center w-full">
+    {% comment %} Step 1: Configurações {% endcomment %}
+    <li class="flex flex-1 items-center">
+      {% if current_step > 1 %}
+        <a href="{% url 'sales:proposal-wizard-step1' %}?edit={{ proposal.pk }}"
+           class="group flex items-center gap-2 text-sm font-medium text-success hover:text-solar-600 transition">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success text-white shadow-sm">
+            {% icon "confirmacao" css_class="h-4 w-4" %}
+          </span>
+          <span class="hidden lg:inline">Configurações</span>
+        </a>
+      {% elif current_step == 1 %}
+        <span class="flex items-center gap-2 text-sm font-bold text-solar-500">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-solar-500 bg-white text-solar-500 shadow-md">1</span>
+          <span class="hidden lg:inline">Configurações</span>
+        </span>
+      {% else %}
+        <span class="flex items-center gap-2 text-sm text-slate-muted">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-border bg-white text-slate-muted">1</span>
+          <span class="hidden lg:inline">Configurações</span>
+        </span>
+      {% endif %}
+      <div class="ml-2 h-0.5 flex-1 {% if current_step > 1 %}bg-success{% else %}bg-slate-border{% endif %}"></div>
+    </li>
+
+    {% comment %} Step 2: Dimensionamento {% endcomment %}
+    <li class="flex flex-1 items-center">
+      {% if current_step > 2 %}
+        <a href="{% url 'sales:proposal-wizard-step2' proposal.pk %}"
+           class="group flex items-center gap-2 text-sm font-medium text-success hover:text-solar-600 transition">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success text-white shadow-sm">
+            {% icon "confirmacao" css_class="h-4 w-4" %}
+          </span>
+          <span class="hidden lg:inline">Dimensionamento</span>
+        </a>
+      {% elif current_step == 2 %}
+        <span class="flex items-center gap-2 text-sm font-bold text-solar-500">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-solar-500 bg-white text-solar-500 shadow-md">2</span>
+          <span class="hidden lg:inline">Dimensionamento</span>
+        </span>
+      {% else %}
+        <span class="flex items-center gap-2 text-sm text-slate-muted">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-border bg-white text-slate-muted">2</span>
+          <span class="hidden lg:inline">Dimensionamento</span>
+        </span>
+      {% endif %}
+      <div class="ml-2 h-0.5 flex-1 {% if current_step > 2 %}bg-success{% else %}bg-slate-border{% endif %}"></div>
+    </li>
+
+    {% comment %} Step 3: Módulos {% endcomment %}
+    <li class="flex flex-1 items-center">
+      {% if current_step > 3 %}
+        <a href="{% url 'sales:proposal-wizard-step3' proposal.pk %}"
+           class="group flex items-center gap-2 text-sm font-medium text-success hover:text-solar-600 transition">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success text-white shadow-sm">
+            {% icon "confirmacao" css_class="h-4 w-4" %}
+          </span>
+          <span class="hidden lg:inline">Módulos</span>
+        </a>
+      {% elif current_step == 3 %}
+        <span class="flex items-center gap-2 text-sm font-bold text-solar-500">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-solar-500 bg-white text-solar-500 shadow-md">3</span>
+          <span class="hidden lg:inline">Módulos</span>
+        </span>
+      {% else %}
+        <span class="flex items-center gap-2 text-sm text-slate-muted">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-border bg-white text-slate-muted">3</span>
+          <span class="hidden lg:inline">Módulos</span>
+        </span>
+      {% endif %}
+      <div class="ml-2 h-0.5 flex-1 {% if current_step > 3 %}bg-success{% else %}bg-slate-border{% endif %}"></div>
+    </li>
+
+    {% comment %} Step 4: Inversores {% endcomment %}
+    <li class="flex flex-1 items-center">
+      {% if current_step > 4 %}
+        <a href="{% url 'sales:proposal-wizard-step4' proposal.pk %}"
+           class="group flex items-center gap-2 text-sm font-medium text-success hover:text-solar-600 transition">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success text-white shadow-sm">
+            {% icon "confirmacao" css_class="h-4 w-4" %}
+          </span>
+          <span class="hidden lg:inline">Inversores</span>
+        </a>
+      {% elif current_step == 4 %}
+        <span class="flex items-center gap-2 text-sm font-bold text-solar-500">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-solar-500 bg-white text-solar-500 shadow-md">4</span>
+          <span class="hidden lg:inline">Inversores</span>
+        </span>
+      {% else %}
+        <span class="flex items-center gap-2 text-sm text-slate-muted">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-border bg-white text-slate-muted">4</span>
+          <span class="hidden lg:inline">Inversores</span>
+        </span>
+      {% endif %}
+      <div class="ml-2 h-0.5 flex-1 {% if current_step > 4 %}bg-success{% else %}bg-slate-border{% endif %}"></div>
+    </li>
+
+    {% comment %} Step 5: Solução {% endcomment %}
+    <li class="flex flex-1 items-center">
+      {% if current_step > 5 %}
+        <a href="{% url 'sales:proposal-wizard-step5' proposal.pk %}"
+           class="group flex items-center gap-2 text-sm font-medium text-success hover:text-solar-600 transition">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success text-white shadow-sm">
+            {% icon "confirmacao" css_class="h-4 w-4" %}
+          </span>
+          <span class="hidden lg:inline">Solução</span>
+        </a>
+      {% elif current_step == 5 %}
+        <span class="flex items-center gap-2 text-sm font-bold text-solar-500">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-solar-500 bg-white text-solar-500 shadow-md">5</span>
+          <span class="hidden lg:inline">Solução</span>
+        </span>
+      {% else %}
+        <span class="flex items-center gap-2 text-sm text-slate-muted">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-border bg-white text-slate-muted">5</span>
+          <span class="hidden lg:inline">Solução</span>
+        </span>
+      {% endif %}
+      <div class="ml-2 h-0.5 flex-1 {% if current_step > 5 %}bg-success{% else %}bg-slate-border{% endif %}"></div>
+    </li>
+
+    {% comment %} Step 6: Valor Total {% endcomment %}
+    <li class="flex items-center">
+      {% if current_step > 6 %}
+        <span class="flex items-center gap-2 text-sm font-medium text-success">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success text-white shadow-sm">
+            {% icon "confirmacao" css_class="h-4 w-4" %}
+          </span>
+          <span class="hidden lg:inline">Valor Total</span>
+        </span>
+      {% elif current_step == 6 %}
+        <span class="flex items-center gap-2 text-sm font-bold text-solar-500">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-solar-500 bg-white text-solar-500 shadow-md">6</span>
+          <span class="hidden lg:inline">Valor Total</span>
+        </span>
+      {% else %}
+        <span class="flex items-center gap-2 text-sm text-slate-muted">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-border bg-white text-slate-muted">6</span>
+          <span class="hidden lg:inline">Valor Total</span>
+        </span>
+      {% endif %}
+    </li>
+  </ol>
+</nav>

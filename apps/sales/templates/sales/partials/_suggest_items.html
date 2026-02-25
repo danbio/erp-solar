@@ -1,0 +1,8 @@
+{#
+  Partial retornado por ProposalSuggestItemsView via HTMX.
+  Substitui o conteúdo de #formset-container com as linhas pré-preenchidas.
+  O JS no proposal_form.html escuta o evento suggestItemsLoaded p/ atualizar TOTAL_FORMS.
+#}
+{% for item_form in formset.forms %}
+    {% include "sales/partials/_item_row.html" with item_form=item_form index=forloop.counter0 can_delete=True %}
+{% endfor %}

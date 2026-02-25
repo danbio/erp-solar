@@ -1,0 +1,14 @@
+{# Fragmento da tabela de leads para HTMX dual-mode (hx-get na busca/filtros) #}
+<tbody id="leads-table" class="divide-y divide-gray-200">
+    {% for lead in leads %}
+        {% include "crm/partials/_lead_row.html" %}
+    {% empty %}
+        <tr>
+            <td colspan="6" class="px-4 py-12 text-center text-sm text-slate-muted">
+                Nenhum lead encontrado.
+                <a href="{% url 'crm:lead-create' %}"
+                   class="text-solar-600 hover:underline">Cadastrar o primeiro</a>
+            </td>
+        </tr>
+    {% endfor %}
+</tbody>

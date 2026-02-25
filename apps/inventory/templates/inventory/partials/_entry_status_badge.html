@@ -1,0 +1,21 @@
+{# Partial: badge de status da nota de entrada #}
+{# Variável esperada: entry (StockEntry) #}
+{% load icons %}
+{% if entry.status == "draft" %}
+    <span class="badge badge-warning">
+        {% icon "alerta_linha" css_class="h-3 w-3 mr-1" %}
+        Rascunho
+    </span>
+{% elif entry.status == "confirmed" %}
+    <span class="badge badge-success">
+        {% icon "confirmacao" css_class="h-3 w-3 mr-1" %}
+        Confirmada
+    </span>
+{% elif entry.status == "cancelled" %}
+    <span class="badge badge-danger">
+        {% icon "excluir_linha" css_class="h-3 w-3 mr-1" %}
+        Cancelada
+    </span>
+{% else %}
+    <span class="badge">{{ entry.get_status_display }}</span>
+{% endif %}

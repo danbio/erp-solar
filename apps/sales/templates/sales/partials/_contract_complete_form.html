@@ -1,0 +1,116 @@
+{% load icons %}
+{# Partial HTMX — complemento técnico do contrato (inline editável) #}
+<div id="contract-complete-section" class="card p-6">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="section-title">Dados Técnicos</h2>
+        {% if contract.is_complete %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
+                {% icon "confirmacao" css_class="h-3 w-3" %}
+                Completo
+            </span>
+        {% else %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
+                {% icon "alerta" css_class="h-3 w-3" %}
+                Pendente
+            </span>
+        {% endif %}
+    </div>
+    {% if saved %}
+        <div class="mb-3 rounded-lg bg-success/10 px-4 py-2 text-sm text-success">
+            {% icon "confirmacao" css_class="h-4 w-4 inline mr-1" %}
+            Dados técnicos salvos com sucesso.
+        </div>
+    {% endif %}
+    <form hx-post="{% url 'sales:contract-complete' contract.pk %}"
+          hx-target="#contract-complete-section"
+          hx-swap="outerHTML"
+          class="space-y-4">
+        {% csrf_token %}
+        {# Distribuidora e tipo de conexão #}
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-medium text-slate-text">
+                    Distribuidora <span class="text-danger">*</span>
+                </label>
+                {{ form.utility_company }}
+                {% if form.utility_company.errors %}
+                    <p class="mt-1 text-xs text-danger">{{ form.utility_company.errors.0 }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-text">
+                    Tipo de conexão <span class="text-danger">*</span>
+                </label>
+                {{ form.connection_type }}
+            </div>
+        </div>
+        {# Descrição dos equipamentos #}
+        <div>
+            <label class="block text-xs font-medium text-slate-text">
+                Descrição dos equipamentos <span class="text-danger">*</span>
+            </label>
+            {{ form.equipment_description }}
+            {% if form.equipment_description.errors %}
+                <p class="mt-1 text-xs text-danger">{{ form.equipment_description.errors.0 }}</p>
+            {% endif %}
+        </div>
+        {# Endereço de instalação #}
+        <div class="border-t border-slate-border pt-4">
+            <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-muted">Endereço de Instalação</p>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-6">
+                <div class="col-span-2">
+                    <label class="block text-xs font-medium text-slate-text">CEP</label>
+                    {{ form.install_zip_code }}
+                </div>
+                <div class="col-span-3">
+                    <label class="block text-xs font-medium text-slate-text">Logradouro</label>
+                    {{ form.install_address }}
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-text">Número</label>
+                    {{ form.install_address_number }}
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-medium text-slate-text">Complemento</label>
+                    {{ form.install_address_complement }}
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-medium text-slate-text">Bairro</label>
+                    {{ form.install_neighborhood }}
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-medium text-slate-text">Cidade</label>
+                    {{ form.install_city }}
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-text">UF</label>
+                    {{ form.install_state }}
+                </div>
+            </div>
+        </div>
+        {# Condições contratuais #}
+        <div class="border-t border-slate-border pt-4">
+            <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-muted">Condições</p>
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                <div class="col-span-2 sm:col-span-1">
+                    <label class="block text-xs font-medium text-slate-text">Condições de pagamento</label>
+                    {{ form.payment_terms }}
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-text">Prazo de instalação (dias)</label>
+                    {{ form.installation_days }}
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-text">Garantia (anos)</label>
+                    {{ form.warranty_years }}
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-end pt-2">
+            <button type="submit" class="btn-primary">
+                {% icon "confirmacao_linha" css_class="h-4 w-4" %}
+                Salvar dados técnicos
+            </button>
+        </div>
+    </form>
+</div>

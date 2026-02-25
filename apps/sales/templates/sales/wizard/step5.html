@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}Solução Completa — {{ proposal.code }}{% endblock title %}
+{% block content %}
+<div class="space-y-6">
+    {% url 'sales:proposal-list' as proposal_list_url %}
+    <c-breadcrumb parent_label="Propostas" :parent_url="proposal_list_url" current_label="Solução Completa" />
+
+    {% include "sales/partials/_wizard_stepper.html" with current_step=current_step proposal=proposal %}
+
+    <form method="post" id="step5-form" class="space-y-6" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="bom_data" id="id_bom_data" value="[]">
+
+        <div class="card p-6 lg:p-8">
+            <h1 class="text-xl font-bold text-slate-title mb-1">Solução Completa</h1>
+            <p class="text-sm text-slate-text mb-6">
+                Revise todos os itens do sistema. Ajuste quantidades conforme necessário.
+            </p>
+
+            {% if form_errors %}
+            <div class="mb-4 rounded-md bg-danger/10 px-4 py-3 text-sm text-danger">
+                {% for field, errors in form_errors.items %}
+                    {% for error in errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {# ── Tabela de itens por tipo ──────────────────────── #}
+            {% for type_label, type_items in items_by_type.items %}
+            <div class="mb-6">
+                <h2 class="section-title mb-3">
+                    {% if "Painel" in type_label or "Módulo" in type_label %}
+                        {% icon "dashboard" css_class="inline h-4 w-4 mr-1 text-solar-500" %}
+                    {% elif "Inversor" in type_label %}
+                        {% icon "roteador" css_class="inline h-4 w-4 mr-1 text-ocean-500" %}
+                    {% elif "Estrut" in type_label %}
+                        {% icon "ferramenta" css_class="inline h-4 w-4 mr-1 text-slate-text" %}
+                    {% else %}
+                        {% icon "lista_linha" css_class="inline h-4 w-4 mr-1 text-slate-text" %}
+                    {% endif %}
+                    {{ type_label }}
+                </h2>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-border text-left text-xs text-slate-muted">
+                                <th class="pb-2 pr-4">Produto</th>
+                                <th class="pb-2 pr-4">Marca</th>
+                                <th class="pb-2 pr-4 text-center">Qtd</th>
+                                <th class="pb-2 pr-4 text-right">Unit. (R$)</th>
+                                <th class="pb-2 text-right">Total (R$)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in type_items %}
+                            <tr class="bom-row border-b border-slate-light"
+                                data-item-id="{{ item.pk }}"
+                                data-unit-price="{{ item.unit_price }}">
+                                <td class="py-3 pr-4">
+                                    <p class="font-medium text-slate-title">{{ item.model_name }}</p>
+                                    {% if item.unit_power_w %}
+                                    <p class="text-xs text-slate-text">{{ item.unit_power_w }}W</p>
+                                    {% endif %}
+                                </td>
+                                <td class="py-3 pr-4 text-slate-text">{{ item.brand }}</td>
+                                <td class="py-3 pr-4 text-center">
+                                    <div class="inline-flex items-center rounded border border-slate-border">
+                                        <button type="button"
+                                                onclick="adjustBom({{ item.pk }}, -1)"
+                                                class="px-2 py-1 text-slate-text hover:text-solar-500 transition">−</button>
+                                        <input type="number"
+                                               id="bom-qty-{{ item.pk }}"
+                                               min="0"
+                                               value="{{ item.quantity }}"
+                                               class="w-12 border-x border-slate-border py-1 text-center text-sm font-semibold text-slate-title focus:outline-none"
+                                               onchange="updateBomData()">
+                                        <button type="button"
+                                                onclick="adjustBom({{ item.pk }}, 1)"
+                                                class="px-2 py-1 text-slate-text hover:text-solar-500 transition">+</button>
+                                    </div>
+                                </td>
+                                <td class="py-3 pr-4 text-right text-slate-text">{{ item.unit_price }}</td>
+                                <td class="py-3 text-right font-semibold text-slate-title bom-line-total">
+                                    —
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% empty %}
+            <div class="py-12 text-center text-slate-muted">
+                {% icon "alerta_linha" css_class="mx-auto h-8 w-8 mb-2" %}
+                <p>Nenhum item na proposta. Volte e selecione módulos e inversores.</p>
+            </div>
+            {% endfor %}
+
+            {# ── Totais ────────────────────────────────────────── #}
+            <div class="mt-6 rounded-lg bg-slate-bg px-6 py-4">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-slate-text">Total de equipamentos:</span>
+                    <span id="bom-grand-total" class="text-lg font-bold text-slate-title">R$ 0,00</span>
+                </div>
+                <p class="mt-1 text-xs text-slate-text">
+                    Total de itens: <strong id="bom-item-count">{{ items.count }}</strong>
+                </p>
+            </div>
+        </div>
+
+        {# ── Ações ──────────────────────────────────────────── #}
+        <div class="flex items-center justify-between border-t border-slate-border pt-6">
+            <a href="{% url 'sales:proposal-wizard-step4' proposal.pk %}" class="btn-secondary">
+                {% icon "seta_volta" css_class="h-4 w-4" %}
+                Voltar
+            </a>
+            <button type="submit" class="btn-primary">
+                Próximo: Valor Total
+                {% icon "seta_frente" css_class="h-4 w-4" %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+function adjustBom(itemId, delta) {
+    const input = document.getElementById('bom-qty-' + itemId);
+    let val = parseInt(input.value || 0) + delta;
+    if (val < 0) val = 0;
+    input.value = val;
+    updateBomData();
+}
+
+function updateBomData() {
+    const rows = document.querySelectorAll('.bom-row');
+    const data = [];
+    let grandTotal = 0;
+    let itemCount = 0;
+
+    rows.forEach(row => {
+        const itemId = row.dataset.itemId;
+        const unitPrice = parseFloat((row.dataset.unitPrice || "0").replace(",", ".")) || 0;
+        const qty = parseInt(document.getElementById('bom-qty-' + itemId).value || 0);
+        const lineTotal = qty * unitPrice;
+
+        // Update line total display
+        const lineTotalEl = row.querySelector('.bom-line-total');
+        if (lineTotalEl) {
+            lineTotalEl.textContent = qty > 0
+                ? 'R$ ' + lineTotal.toLocaleString('pt-BR', {minimumFractionDigits: 2})
+                : '—';
+        }
+
+        if (qty > 0) {
+            data.push({item_id: parseInt(itemId), qty: qty});
+            grandTotal += lineTotal;
+            itemCount += qty;
+        }
+    });
+
+    document.getElementById('id_bom_data').value = JSON.stringify(data);
+    document.getElementById('bom-grand-total').textContent =
+        'R$ ' + grandTotal.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+    document.getElementById('bom-item-count').textContent = itemCount;
+}
+
+updateBomData();
+</script>
+{% endblock content %}

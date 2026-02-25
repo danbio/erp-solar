@@ -1,0 +1,123 @@
+{% load icons %}
+{# Seção do perfil do cliente — editável inline via HTMX #}
+<div id="client-profile-section" class="card p-6">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="section-title">Perfil do Cliente</h2>
+        {% if client_profile.is_complete %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
+                {% icon "confirmacao" css_class="h-3 w-3" %}
+                Completo
+            </span>
+        {% else %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
+                {% icon "alerta" css_class="h-3 w-3" %}
+                Pendente
+            </span>
+        {% endif %}
+    </div>
+    {% if saved %}
+        <div class="mb-3 rounded-lg bg-success/10 px-4 py-2 text-sm text-success">
+            {% icon "confirmacao" css_class="h-4 w-4 inline mr-1" %}
+            Perfil salvo com sucesso.
+        </div>
+    {% endif %}
+    <p class="mb-4 text-xs text-slate-muted">
+        Dados obrigatórios para emissão de contrato, faturamento e homologação.
+        CPF, endereço completo e cidade são necessários para avançar para <strong>Ganho</strong>.
+    </p>
+    <form hx-post="{% url 'crm:client-profile-update' lead.pk %}"
+          hx-target="#client-profile-section"
+          hx-swap="outerHTML"
+          class="space-y-4">
+        {% csrf_token %}
+        {# Tipo de pessoa #}
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-medium text-slate-text">Tipo de pessoa</label>
+                {{ profile_form.person_type }}
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-text">
+                    Nome completo / Razão social <span class="text-danger">*</span>
+                </label>
+                {{ profile_form.legal_name }}
+                {% if profile_form.legal_name.errors %}
+                    <p class="mt-1 text-xs text-danger">{{ profile_form.legal_name.errors.0 }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {# Documentos — apenas CPF/CNPJ, RG removido do formulário #}
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+                <label class="block text-xs font-medium text-slate-text">
+                    CPF / CNPJ <span class="text-danger">*</span>
+                </label>
+                {{ profile_form.cpf_cnpj }}
+                {% if profile_form.cpf_cnpj.errors %}
+                    <p class="mt-1 text-xs text-danger">{{ profile_form.cpf_cnpj.errors.0 }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-text">Data de nascimento</label>
+                {{ profile_form.birth_date }}
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-text">Nacionalidade</label>
+                {{ profile_form.nationality }}
+            </div>
+        </div>
+        {# Endereço #}
+        <div class="border-t border-slate-border pt-4">
+            <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-muted">Endereço</p>
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-6">
+                <div class="col-span-2">
+                    <label class="block text-xs font-medium text-slate-text">
+                        CEP <span class="text-danger">*</span>
+                    </label>
+                    {{ profile_form.zip_code }}
+                    {% if profile_form.zip_code.errors %}
+                        <p class="mt-1 text-xs text-danger">{{ profile_form.zip_code.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div class="col-span-3">
+                    <label class="block text-xs font-medium text-slate-text">
+                        Logradouro <span class="text-danger">*</span>
+                    </label>
+                    {{ profile_form.address }}
+                    {% if profile_form.address.errors %}
+                        <p class="mt-1 text-xs text-danger">{{ profile_form.address.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-text">Número</label>
+                    {{ profile_form.address_number }}
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-medium text-slate-text">Complemento</label>
+                    {{ profile_form.address_complement }}
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-medium text-slate-text">Bairro</label>
+                    {{ profile_form.neighborhood }}
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-medium text-slate-text">
+                        Cidade <span class="text-danger">*</span>
+                    </label>
+                    {{ profile_form.city }}
+                    {% if profile_form.city.errors %}<p class="mt-1 text-xs text-danger">{{ profile_form.city.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-text">UF</label>
+                    {{ profile_form.state }}
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-end pt-2">
+            <button type="submit" class="btn-primary">
+                {% icon "confirmacao_linha" css_class="h-4 w-4" %}
+                Salvar perfil
+            </button>
+        </div>
+    </form>
+</div>

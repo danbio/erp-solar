@@ -7,20 +7,15 @@
         Novo
     {% endif %}
     Contrato — Vendas
-{% endblock %}
+{% endblock title %}
 {% block content %}
     <div class="mx-auto max-w-2xl space-y-6">
-        <nav class="flex items-center gap-2 text-sm text-slate-muted">
-            <a href="{% url 'sales:contract-list' %}" class="hover:text-solar-600">Contratos</a>
-            <span>/</span>
-            <span class="text-slate-title">
-                {% if form.instance.pk %}
-                    Editar
-                {% else %}
-                    Novo
-                {% endif %}
-            </span>
-        </nav>
+        {% url 'sales:contract-list' as contract_list_url %}
+        {% if form.instance.pk %}
+            <c-breadcrumb parent_label="Contratos" :parent_url="contract_list_url" current_label="Editar" />
+        {% else %}
+            <c-breadcrumb parent_label="Contratos" :parent_url="contract_list_url" current_label="Novo Contrato" />
+        {% endif %}
         <h1 class="text-2xl font-bold text-slate-title">
             {% if form.instance.pk %}
                 Editar Contrato {{ form.instance.code }}
@@ -28,7 +23,7 @@
                 Novo Contrato
             {% endif %}
         </h1>
-        <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
+        <div class="card p-6">
             <form method="post" class="space-y-5">
                 {% csrf_token %}
                 {% for field in form %}
@@ -44,12 +39,8 @@
                     </div>
                 {% endfor %}
                 <div class="flex items-center justify-end gap-3 pt-2">
-                    <a href="{% url 'sales:contract-list' %}"
-                       class="rounded-lg border border-slate-border px-4 py-2 text-sm text-slate-text hover:bg-slate-bg transition">
-                        Cancelar
-                    </a>
-                    <button type="submit"
-                            class="inline-flex items-center gap-2 rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
+                    <a href="{% url 'sales:contract-list' %}" class="btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn-primary">
                         {% icon "confirmacao_linha" css_class="h-4 w-4" %}
                         Salvar
                     </button>
@@ -57,4 +48,4 @@
             </form>
         </div>
     </div>
-{% endblock %}
+{% endblock content %}

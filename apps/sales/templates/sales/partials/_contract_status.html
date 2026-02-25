@@ -3,23 +3,66 @@
 <div id="contract-status-area">
     <div class="flex items-center gap-3 mb-4">
         {% include "sales/partials/_contract_status_badge.html" %}
-        {% if contract.gate_blocked %}
+        {% if contract.gate_blocked or contract.gate_sign_blocked %}
             <span class="inline-flex items-center gap-1 rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">
                 {% icon "alerta" css_class="h-3 w-3" %}
                 Gate bloqueado
             </span>
         {% endif %}
     </div>
-    {# Mensagem de gate bloqueado #}
+    {# Mensagem de gate bloqueado — entrada pendente #}
     {% if contract.gate_blocked %}
-        <div class="rounded-lg border border-warning bg-yellow-50 p-4 mb-4">
+        <div class="rounded-lg border border-warning bg-yellow-50 p-4 mb-3">
             <div class="flex items-start gap-2">
-                {% icon "alerta" css_class="h-5 w-5 text-warning flex-shrink-0 mt-0.5" %}
+                {% icon "alerta" css_class="h-5 w-5 text-warning shrink-0 mt-0.5" %}
                 <div>
-                    <p class="text-sm font-medium text-yellow-800">Entrada pendente</p>
+                    <p class="text-sm font-medium text-yellow-800">Entrada pendente de confirmação</p>
                     <p class="mt-1 text-xs text-yellow-700">
-                        Para avançar para "Pronto p/ Instalação", confirme o recebimento da entrada
-                        de <strong>R$ {{ contract.entry_value|floatformat:2 }}</strong> no módulo de Faturamento.
+                        Confirme o recebimento da entrada de
+                        <strong>R$ {{ contract.entry_value|floatformat:2 }}</strong> no módulo de Faturamento.
+                    </p>
+                    <a href="{% url 'billing:invoice-list' %}?contract={{ contract.pk }}"
+                       class="mt-2 inline-flex items-center gap-1 text-xs font-medium text-yellow-800 underline hover:no-underline">
+                        {% icon "arquivo_linha" css_class="h-3 w-3" %}
+                        Ir para Faturamento
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    {# Mensagem de gate bloqueado — assinatura pendente #}
+    {% if contract.gate_sign_blocked %}
+        <div class="rounded-lg border border-info bg-blue-50 p-4 mb-3">
+            <div class="flex items-start gap-2">
+                {% icon "editar_linha" css_class="h-5 w-5 text-info shrink-0 mt-0.5" %}
+                <div>
+                    <p class="text-sm font-medium text-blue-800">Contrato aguardando assinatura</p>
+                    <p class="mt-1 text-xs text-blue-700">
+                        O cliente precisa assinar o contrato antes de liberar a instalação.
+                        Envie o link de assinatura digital ao cliente.
+                    </p>
+                    {% if contract.signature_token %}
+                        <a href="{% url 'sales:contract-sign' contract.signature_token %}"
+                           target="_blank"
+                           class="mt-2 inline-flex items-center gap-1 text-xs font-medium text-blue-800 underline hover:no-underline">
+                            {% icon "exportar" css_class="h-3 w-3" %}
+                            Abrir link de assinatura
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    {# Mensagem de gate complementar (exibida quando em ReadyToInstall) #}
+    {% if contract.gate_complement_blocked %}
+        <div class="rounded-lg border border-warning bg-yellow-50 p-4 mb-3">
+            <div class="flex items-start gap-2">
+                {% icon "alerta" css_class="h-5 w-5 text-warning shrink-0 mt-0.5" %}
+                <div>
+                    <p class="text-sm font-medium text-yellow-800">Pagamento complementar pendente</p>
+                    <p class="mt-1 text-xs text-yellow-700">
+                        Confirme o recebimento do saldo restante antes do comissionamento.
+                        Registre a fatura de complemento no módulo de Faturamento.
                     </p>
                     <a href="{% url 'billing:invoice-list' %}?contract={{ contract.pk }}"
                        class="mt-2 inline-flex items-center gap-1 text-xs font-medium text-yellow-800 underline hover:no-underline">
@@ -34,50 +77,28 @@
     <div class="space-y-2">
         {% with status=contract.status %}
             {% if status == "engineering" %}
-                <form hx-post="{% url 'sales:contract-transition' contract.pk 'invoiced' %}"
-                      hx-target="#contract-status-area"
-                      hx-swap="outerHTML">
-                    {% csrf_token %}
-                    <button type="submit"
-                            class="w-full rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
-                        Emitir Fatura (Invoiced)
-                    </button>
-                </form>
-            {% elif status == "invoiced" and not contract.gate_blocked %}
-                <form hx-post="{% url 'sales:contract-transition' contract.pk 'ready_to_install' %}"
-                      hx-target="#contract-status-area"
-                      hx-swap="outerHTML">
-                    {% csrf_token %}
-                    <button type="submit"
-                            class="w-full rounded-lg bg-success px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition">
-                        Liberar para Instalação
-                    </button>
-                </form>
+                {% url 'sales:contract-transition' contract.pk 'invoiced' as t_url %}
+                <c-transition-btn :url="t_url" label="Emitir Fatura (Invoiced)" target="#contract-status-area" icon="arquivo_linha" />
+            {% elif status == "invoiced" and not contract.gate_blocked and not contract.gate_sign_blocked %}
+                {% url 'sales:contract-transition' contract.pk 'ready_to_install' as t_url %}
+                <c-transition-btn :url="t_url" label="Liberar para Instalação" target="#contract-status-area" variant="success" icon="confirmacao" />
             {% elif status == "installed" %}
-                <form hx-post="{% url 'sales:contract-transition' contract.pk 'om_active' %}"
-                      hx-target="#contract-status-area"
-                      hx-swap="outerHTML">
-                    {% csrf_token %}
-                    <button type="submit"
-                            class="w-full rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
-                        Ativar O&M
-                    </button>
-                </form>
+                {% url 'sales:contract-transition' contract.pk 'om_active' as t_url %}
+                <c-transition-btn :url="t_url" label="Ativar O&M" target="#contract-status-area" icon="estrela_linha" />
             {% elif status == "om_active" or status == "cancelled" %}
                 <p class="text-sm text-slate-muted text-center">Fluxo concluído.</p>
             {% endif %}
             {% if status in "engineering,invoiced,ready_to_install" %}
-                <form hx-post="{% url 'sales:contract-transition' contract.pk 'cancelled' %}"
-                      hx-target="#contract-status-area"
-                      hx-swap="outerHTML"
-                      hx-confirm="Tem certeza que deseja cancelar este contrato?">
-                    {% csrf_token %}
-                    <button type="submit"
-                            class="w-full rounded-lg border border-danger px-4 py-2 text-sm font-medium text-danger hover:bg-red-50 transition">
-                        Cancelar Contrato
-                    </button>
-                </form>
+                {% url 'sales:contract-transition' contract.pk 'cancelled' as cancel_url %}
+                <c-transition-btn :url="cancel_url" label="Cancelar Contrato" target="#contract-status-area" variant="danger" confirm="Tem certeza que deseja cancelar este contrato?" icon="excluir_linha" />
             {% endif %}
         {% endwith %}
     </div>
 </div>
+{# OOB: atualiza histórico de transições após mudança de status #}
+{% if is_htmx_response %}
+    <div id="contract-transition-log" class="card p-6" hx-swap-oob="true">
+        <h2 class="section-title mb-4">Histórico de Transições</h2>
+        <c-transition-log :logs="transition_logs" empty_message="Nenhuma transição ainda." />
+    </div>
+{% endif %}

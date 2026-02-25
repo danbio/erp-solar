@@ -1,0 +1,10 @@
+{% load icons %}
+{# Partial HTMX — retorna apenas este fragmento ao mudar status da proposta #}
+<div id="proposal-status-section">
+    {% if error %}
+        <div class="flex items-start gap-3 rounded-xl border border-danger bg-danger/5 p-4">
+            {% icon "alerta" css_class="h-5 w-5 text-danger shrink-0 mt-0.5" %}
+            <p class="text-sm text-danger">{{ error }}</p>
+        </div>
+    {% endif %}
+</div>

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    Notas de Entrada — Estoque
+{% endblock title %}
+{% block content %}
+    <div class="space-y-6">
+        {% url 'inventory:stock-entry-create' as entry_create_url %}
+        <c-page-header title="Notas de Entrada" subtitle="Recebimento de mercadoria dos fornecedores." :cta_url="entry_create_url" cta_label="Nova Entrada" />
+        <c-filter-pills :choices="status_choices" :current="current_status" />
+        <div class="overflow-hidden rounded-xl border border-slate-border bg-white shadow-sm">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Entrada / NF</th>
+                        <th class="hidden px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 md:table-cell">
+                            Fornecedor
+                        </th>
+                        <th class="hidden px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 md:table-cell">
+                            Data
+                        </th>
+                        <th class="hidden px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 md:table-cell">
+                            Itens
+                        </th>
+                        <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Status</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">Ações</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for entry in entries %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-3">
+                                <a href="{% url 'inventory:stock-entry-detail' entry.pk %}"
+                                   class="font-medium text-slate-title hover:text-solar-600">
+                                    {{ entry.entry_number|default:entry.pk }}
+                                </a>
+                            </td>
+                            <td class="hidden px-4 py-3 text-sm text-slate-text md:table-cell">{{ entry.supplier.name }}</td>
+                            <td class="hidden px-4 py-3 text-sm text-slate-text md:table-cell">{{ entry.entry_date|date:"d/m/Y" }}</td>
+                            <td class="hidden px-4 py-3 text-right text-sm text-slate-text md:table-cell">{{ entry.total_items }}</td>
+                            <td class="px-4 py-3">{% include "inventory/partials/_entry_status_badge.html" with entry=entry only %}</td>
+                            <td class="px-4 py-3 text-right">
+                                <a href="{% url 'inventory:stock-entry-detail' entry.pk %}"
+                                   class="text-slate-muted hover:text-solar-600 transition">
+                                    {% icon "visualizar_linha" css_class="h-4 w-4" %}
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-4 py-12 text-center text-sm text-slate-muted">
+                                Nenhuma nota de entrada.
+                                <a href="{% url 'inventory:stock-entry-create' %}"
+                                   class="text-solar-600 hover:underline">Registrar a primeira</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <c-pagination :page_obj="page_obj" />
+    </div>
+{% endblock content %}

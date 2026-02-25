@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    Nova Nota de Entrada — Estoque
+{% endblock title %}
+{% block content %}
+    <div class="space-y-6">
+        {% url 'inventory:stock-entry-list' as entry_list_url %}
+        <c-breadcrumb parent_label="Entradas" :parent_url="entry_list_url" current_label="Nova entrada" />
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden"
+                   name="items-TOTAL_FORMS"
+                   value="{{ formset.total_form_count }}"
+                   id="id_items-TOTAL_FORMS">
+            <input type="hidden"
+                   name="items-INITIAL_FORMS"
+                   value="{{ formset.initial_form_count }}"
+                   id="id_items-INITIAL_FORMS">
+            <input type="hidden"
+                   name="items-MIN_NUM_FORMS"
+                   value="1"
+                   id="id_items-MIN_NUM_FORMS">
+            <input type="hidden"
+                   name="items-MAX_NUM_FORMS"
+                   value="1000"
+                   id="id_items-MAX_NUM_FORMS">
+            <div class="grid gap-6 lg:grid-cols-3">
+                {# ── Cabeçalho da nota ───────────────────────────────────── #}
+                <div class="lg:col-span-1">
+                    <div class="card p-6 space-y-4">
+                        <h2 class="section-title">Dados da entrada</h2>
+                        {% for field in form %}
+                            <div>
+                                <label class="block text-sm font-medium text-slate-text mb-1"
+                                       for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                    {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors|join:", " }}</p>{% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {# ── Itens da nota ───────────────────────────────────────── #}
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="section-title">Produtos recebidos</h2>
+                            <button type="button"
+                                    class="rounded-lg border border-solar-500 px-3 py-1.5 text-xs font-semibold text-solar-600 hover:bg-solar-50 transition"
+                                    hx-get="{% url 'inventory:entry-item-row-add' %}?form_index={{ formset.total_form_count }}"
+                                    hx-target="#item-list"
+                                    hx-swap="beforeend">
+                                {% icon "adicionar_linha" css_class="inline h-4 w-4 mr-1" %} Adicionar item
+                            </button>
+                        </div>
+                        <div id="item-list" class="space-y-3">
+                            {% for item_form in formset %}
+                                {% include "inventory/partials/_entry_item_row.html" with form=item_form form_index=forloop.counter0 only %}
+                            {% endfor %}
+                        </div>
+                        {% if formset.non_form_errors %}
+                            <p class="mt-2 text-sm text-danger">{{ formset.non_form_errors|join:", " }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="flex justify-end gap-3">
+                        <a href="{% url 'inventory:stock-entry-list' %}"
+                           class="rounded-lg border border-slate-border px-4 py-2 text-sm font-medium text-slate-text hover:bg-gray-50 transition">
+                            Cancelar
+                        </a>
+                        <button type="submit"
+                                class="rounded-lg bg-solar-500 px-6 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
+                            {% icon "confirmacao_linha" css_class="inline h-4 w-4 mr-1" %} Salvar rascunho
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+{% endblock content %}

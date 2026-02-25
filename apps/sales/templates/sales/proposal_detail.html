@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    {{ proposal.code }} — Proposta
+{% endblock title %}
+{% block content %}
+    <div class="space-y-6">
+        {% url 'sales:proposal-list' as proposal_list_url %}
+        <c-breadcrumb parent_label="Propostas" :parent_url="proposal_list_url" :current_label="proposal.code" />
+        <div class="flex items-start justify-between flex-wrap gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-title">{{ proposal.code }}</h1>
+                <p class="text-sm text-slate-text">{{ proposal.lead.name }}</p>
+            </div>
+            <div class="flex items-center gap-2">
+                {# Badge de status #}
+                <span class="inline-flex rounded-full px-3 py-1 text-sm font-semibold {% if proposal.status == 'accepted' %}bg-success/10 text-success {% elif proposal.status == 'rejected' %}bg-danger/10 text-danger {% elif proposal.status == 'sent' %}bg-info/10 text-info {% elif proposal.status == 'expired' %}bg-slate-border text-slate-muted {% elif proposal.status == 'awaiting_approval' %}bg-warning/10 text-warning {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                    {{ proposal.get_status_display }}
+                </span>
+                {# Badge de margem #}
+                {% if proposal.rwp > 0 %}
+                    {% if proposal.needs_approval %}
+                        <span class="inline-flex items-center gap-1 rounded-full bg-warning/10 px-3 py-1 text-xs font-semibold text-warning">
+                            {% icon "atencao_linha" css_class="h-3.5 w-3.5" %}
+                            R$ {{ proposal.rwp|floatformat:2 }}/Wp — Requer aprovação
+                        </span>
+                    {% else %}
+                        <span class="inline-flex items-center gap-1 rounded-full bg-success/10 px-3 py-1 text-xs font-semibold text-success">
+                            {% icon "confirmacao_linha" css_class="h-3.5 w-3.5" %}
+                            R$ {{ proposal.rwp|floatformat:2 }}/Wp
+                        </span>
+                    {% endif %}
+                {% endif %}
+                {# Botão editar — só exibido para rascunhos #}
+                {% if proposal.status == 'draft' or proposal.status == 'awaiting_approval' %}
+                    <a href="{% url 'sales:proposal-update' proposal.pk %}"
+                       class="btn-secondary text-sm">
+                        {% icon "editar_linha" css_class="h-4 w-4" %}
+                        Editar
+                    </a>
+                {% endif %}
+                {# Ações de transição #}
+                {% if proposal.status == 'draft' %}
+                    <form method="post"
+                          hx-post="{% url 'sales:proposal-status' proposal.pk 'sent' %}"
+                          hx-target="#proposal-status-section"
+                          hx-swap="outerHTML">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-primary">
+                            {% icon "exportar" css_class="h-4 w-4" %}
+                            Enviar ao cliente
+                        </button>
+                    </form>
+                {% endif %}
+                {% if proposal.status == 'awaiting_approval' %}
+                    <form method="post"
+                          hx-post="{% url 'sales:proposal-status' proposal.pk 'draft' %}"
+                          hx-target="#proposal-status-section"
+                          hx-swap="outerHTML">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-primary">
+                            {% icon "confirmacao_linha" css_class="h-4 w-4" %}
+                            Aprovar proposta
+                        </button>
+                    </form>
+                {% endif %}
+                {% if proposal.status == 'sent' %}
+                    <form method="post"
+                          hx-post="{% url 'sales:proposal-status' proposal.pk 'accepted' %}"
+                          hx-target="#proposal-status-section"
+                          hx-swap="outerHTML">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-primary">
+                            {% icon "confirmacao_linha" css_class="h-4 w-4" %}
+                            Marcar como aceita
+                        </button>
+                    </form>
+                    <form method="post"
+                          hx-post="{% url 'sales:proposal-status' proposal.pk 'rejected' %}"
+                          hx-target="#proposal-status-section"
+                          hx-swap="outerHTML"
+                          hx-confirm="Marcar esta proposta como rejeitada?">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-secondary text-danger">
+                            {% icon "excluir_linha" css_class="h-4 w-4" %}
+                            Rejeitada
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+        {# Área de status (alvo HTMX) #}
+        <div id="proposal-status-section">{% include "sales/partials/_proposal_status.html" %}</div>
+        <div class="grid gap-6 lg:grid-cols-3">
+            {# Coluna principal #}
+            <div class="lg:col-span-2 space-y-6">
+                {# Itens #}
+                <div class="card p-6">
+                    <h2 class="section-title mb-4">Itens do Sistema</h2>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-border text-sm">
+                            <thead>
+                                <tr class="text-left text-xs text-slate-muted uppercase">
+                                    <th class="pb-2 pr-4">Tipo</th>
+                                    <th class="pb-2 pr-4">Marca / Modelo</th>
+                                    <th class="pb-2 pr-4 text-right">Qtd.</th>
+                                    <th class="pb-2 pr-4 text-right">Potência</th>
+                                    <th class="pb-2 pr-4 text-right">Preço unit.</th>
+                                    <th class="pb-2 text-right">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-border">
+                                {% for item in proposal.items.all %}
+                                    <tr>
+                                        <td class="py-2 pr-4 text-slate-text">{{ item.get_item_type_display }}</td>
+                                        <td class="py-2 pr-4 text-slate-title">
+                                            {{ item.brand }} {{ item.model_name }}
+                                            {% if item.description %}<span class="text-xs text-slate-muted block">{{ item.description }}</span>{% endif %}
+                                        </td>
+                                        <td class="py-2 pr-4 text-right text-slate-text">{{ item.quantity }}</td>
+                                        <td class="py-2 pr-4 text-right text-slate-text">
+                                            {% if item.unit_power_w %}
+                                                {{ item.unit_power_w }} W
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </td>
+                                        <td class="py-2 pr-4 text-right text-slate-text">R$ {{ item.unit_price|floatformat:2 }}</td>
+                                        <td class="py-2 text-right font-semibold text-slate-title">R$ {{ item.line_total|floatformat:2 }}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="py-6 text-center text-slate-muted">Nenhum item cadastrado.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {# Notas #}
+                {% if proposal.notes %}
+                    <div class="card p-6">
+                        <h2 class="section-title mb-2">Observações</h2>
+                        <p class="text-sm text-slate-text whitespace-pre-line">{{ proposal.notes }}</p>
+                    </div>
+                {% endif %}
+            </div>
+            {# Coluna lateral #}
+            <div class="space-y-4">
+                {# Resumo financeiro #}
+                <div class="card p-6 space-y-3">
+                    <h2 class="section-title">Resumo Financeiro</h2>
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <dt class="text-slate-muted">Subtotal</dt>
+                            <dd class="font-medium text-slate-title">
+                                R$ {{ proposal.subtotal|floatformat:2 }}
+                            </dd>
+                        </div>
+                        {% if proposal.service_cost %}
+                            <div class="flex justify-between">
+                                <dt class="text-slate-muted">Serviços (MO + frete + projeto)</dt>
+                                <dd class="font-medium text-slate-title">
+                                    + R$ {{ proposal.service_cost|floatformat:2 }}
+                                </dd>
+                            </div>
+                        {% endif %}
+                        {% if proposal.discount %}
+                            <div class="flex justify-between">
+                                <dt class="text-slate-muted">Desconto</dt>
+                                <dd class="text-danger">
+                                    - R$ {{ proposal.discount|floatformat:2 }}
+                                </dd>
+                            </div>
+                        {% endif %}
+                        <div class="flex justify-between border-t border-slate-border pt-2">
+                            <dt class="font-semibold text-slate-title">Total</dt>
+                            <dd class="text-lg font-bold text-slate-title">
+                                R$ {{ proposal.total_value|floatformat:2 }}
+                            </dd>
+                        </div>
+                        {% if proposal.cash_value %}
+                            <div class="flex justify-between">
+                                <dt class="text-slate-muted">À vista</dt>
+                                <dd class="font-bold text-success">
+                                    R$ {{ proposal.cash_value|floatformat:2 }}
+                                </dd>
+                            </div>
+                        {% endif %}
+                        {% if proposal.entry_value %}
+                            <div class="flex justify-between">
+                                <dt class="text-slate-muted">Entrada</dt>
+                                <dd class="font-medium text-slate-title">
+                                    R$ {{ proposal.entry_value|floatformat:2 }}
+                                </dd>
+                            </div>
+                        {% endif %}
+                        {% if proposal.rwp %}
+                            <div class="flex justify-between">
+                                <dt class="text-slate-muted">R$/Wp</dt>
+                                <dd class="font-medium {% if proposal.needs_approval %}text-warning{% else %}text-slate-title{% endif %}">
+                                    R$ {{ proposal.rwp|floatformat:2 }}
+                                    {% if proposal.needs_approval %}<span class="text-xs">(abaixo do mínimo)</span>{% endif %}
+                                </dd>
+                            </div>
+                        {% endif %}
+                    </dl>
+                </div>
+                {# Dados técnicos #}
+                {% if proposal.system_kwp %}
+                    <div class="card p-6 space-y-3">
+                        <h2 class="section-title">Dados Técnicos</h2>
+                        <dl class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <dt class="text-slate-muted">Potência</dt>
+                                <dd class="font-medium text-slate-title">
+                                    {{ proposal.system_kwp|floatformat:2 }} kWp
+                                </dd>
+                            </div>
+                            {% if proposal.estimated_generation_kwh %}
+                                <div class="flex justify-between">
+                                    <dt class="text-slate-muted">Geração estimada</dt>
+                                    <dd class="font-medium text-slate-title">
+                                        {{ proposal.estimated_generation_kwh|floatformat:0 }} kWh/mês
+                                    </dd>
+                                </div>
+                            {% endif %}
+                            {% if proposal.monthly_savings %}
+                                <div class="flex justify-between">
+                                    <dt class="text-slate-muted">Economia mensal</dt>
+                                    <dd class="font-medium text-success">
+                                        R$ {{ proposal.monthly_savings|floatformat:2 }}
+                                    </dd>
+                                </div>
+                            {% endif %}
+                            {% if proposal.payback_months %}
+                                <div class="flex justify-between">
+                                    <dt class="text-slate-muted">Payback</dt>
+                                    <dd class="font-medium text-slate-title">
+                                        {{ proposal.payback_months }} meses
+                                    </dd>
+                                </div>
+                            {% endif %}
+                        </dl>
+                    </div>
+                {% endif %}
+                {# Condições #}
+                <div class="card p-4 space-y-2 text-xs text-slate-text">
+                    <p>
+                        <strong>Pagamento:</strong> {{ proposal.payment_terms|default:"—" }}
+                    </p>
+                    <p>
+                        <strong>Prazo instalação:</strong> {{ proposal.installation_days }} dias úteis
+                    </p>
+                    <p>
+                        <strong>Garantia:</strong> {{ proposal.warranty_years }} anos
+                    </p>
+                    {% if proposal.valid_until %}
+                        <p>
+                            <strong>Válida até:</strong> {{ proposal.valid_until|date:"d/m/Y" }}
+                        </p>
+                    {% endif %}
+                </div>
+                {# Link para cliente #}
+                <c-meta-card :obj="proposal" />
+            </div>
+        </div>
+    </div>
+{% endblock content %}

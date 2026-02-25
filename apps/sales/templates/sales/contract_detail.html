@@ -1,20 +1,19 @@
 {% extends "base.html" %}
 {% load icons %}
-{% block title %}{{ contract.code }} — Contrato{% endblock %}
+{% block title %}
+    {{ contract.code }} — Contrato
+{% endblock title %}
 {% block content %}
     <div class="space-y-6">
-        <nav class="flex items-center gap-2 text-sm text-slate-muted">
-            <a href="{% url 'sales:contract-list' %}" class="hover:text-solar-600">Contratos</a>
-            <span>/</span>
-            <span class="text-slate-title">{{ contract.code }}</span>
-        </nav>
+        {% url 'sales:contract-list' as contract_list_url %}
+        <c-breadcrumb parent_label="Contratos" :parent_url="contract_list_url" :current_label="contract.code" />
         <div class="flex items-start justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-slate-title">{{ contract.code }}</h1>
                 <p class="text-sm text-slate-text">Cliente: {{ contract.lead.name }}</p>
             </div>
             <a href="{% url 'sales:contract-update' contract.pk %}"
-               class="inline-flex items-center gap-2 rounded-lg border border-slate-border px-3 py-1.5 text-sm text-slate-text hover:bg-slate-bg transition">
+               class="btn-secondary">
                 {% icon "editar_linha" css_class="h-4 w-4" %}
                 Editar
             </a>
@@ -22,8 +21,8 @@
         <div class="grid gap-6 lg:grid-cols-3">
             {# Dados do contrato #}
             <div class="lg:col-span-2 space-y-6">
-                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Financeiro</h2>
+                <div class="card p-6">
+                    <h2 class="section-title mb-4">Financeiro</h2>
                     <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3">
                         <div>
                             <dt class="text-xs text-slate-muted">Potência</dt>
@@ -57,6 +56,29 @@
                                 </dd>
                             </div>
                         {% endif %}
+                        <div>
+                            <dt class="text-xs text-slate-muted">Pag. complementar</dt>
+                            <dd class="mt-1">
+                                {% if contract.payment_complement_status == 'confirmed' %}
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
+                                        {% icon "confirmacao" css_class="h-3 w-3" %}
+                                        Confirmado
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">
+                                        Pendente
+                                    </span>
+                                {% endif %}
+                            </dd>
+                        </div>
+                        {% if contract.payment_complement_confirmed_at %}
+                            <div>
+                                <dt class="text-xs text-slate-muted">Complemento confirmado em</dt>
+                                <dd class="mt-1 text-sm text-slate-title">
+                                    {{ contract.payment_complement_confirmed_at|date:"d/m/Y H:i" }}
+                                </dd>
+                            </div>
+                        {% endif %}
                     </dl>
                     {% if contract.notes %}
                         <div class="mt-4 border-t border-slate-border pt-4">
@@ -66,44 +88,61 @@
                     {% endif %}
                 </div>
                 {# Log de auditoria #}
-                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Histórico de Transições</h2>
-                    {% with logs=contract.statustransitionlog_set.all %}
-                        {% if logs %}
-                            <ol class="space-y-3">
-                                {% for log in logs %}
-                                    <li class="flex items-center gap-3 text-sm">
-                                        <span class="h-2 w-2 rounded-full bg-solar-500 flex-shrink-0"></span>
-                                        <span class="font-medium text-slate-title">{{ log.from_status }}</span>
-                                        <span class="text-slate-muted">→</span>
-                                        <span class="font-medium text-solar-600">{{ log.to_status }}</span>
-                                        {% if log.user %}
-                                            <span class="text-xs text-slate-muted">por {{ log.user.get_full_name|default:log.user.username }}</span>
-                                        {% endif %}
-                                        <span class="ml-auto text-xs text-slate-muted">{{ log.created_at|date:"d/m/Y H:i" }}</span>
-                                    </li>
-                                {% endfor %}
-                            </ol>
-                        {% else %}
-                            <p class="text-sm text-slate-muted">Nenhuma transição ainda.</p>
-                        {% endif %}
-                    {% endwith %}
+                <div id="contract-transition-log" class="card p-6">
+                    <h2 class="section-title mb-4">Histórico de Transições</h2>
+                    <c-transition-log :logs="transition_logs" empty_message="Nenhuma transição ainda." />
                 </div>
+                {# Dados técnicos (inline HTMX) #}
+                {% include "sales/partials/_contract_complete_form.html" with contract=contract form=contract_complete_form %}
             </div>
             {# Painel de ações + status #}
             <div class="space-y-4">
-                <div class="rounded-xl border border-slate-border bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-muted">Ações</h2>
+                <div class="card p-6">
+                    <h2 class="section-title mb-4">Ações</h2>
                     {% include "sales/partials/_contract_status.html" %}
                 </div>
-                <div class="rounded-xl border border-slate-border bg-white p-4 shadow-sm text-xs text-slate-muted space-y-1">
-                    <p>Criado em {{ contract.created_at|date:"d/m/Y H:i" }}</p>
-                    <p>Atualizado em {{ contract.updated_at|date:"d/m/Y H:i" }}</p>
-                    {% if contract.created_by %}
-                        <p>Por {{ contract.created_by.get_full_name|default:contract.created_by.username }}</p>
+                {# Documento e assinatura #}
+                <div class="card p-4 space-y-3">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-muted">Documento</h3>
+                    <a href="{% url 'sales:contract-document' contract.pk %}"
+                       target="_blank"
+                       class="flex items-center gap-2 text-sm text-solar-600 hover:underline">
+                        {% icon "arquivo_linha" css_class="h-4 w-4" %}
+                        Visualizar / Imprimir contrato
+                    </a>
+                    {% if contract.signature_token %}
+                        <div class="border-t border-slate-border pt-3">
+                            <p class="text-xs text-slate-muted mb-1">Link de assinatura digital</p>
+                            {% if contract.sign_status == 'signed' %}
+                                <span class="inline-flex items-center gap-1 text-xs font-medium text-success">
+                                    {% icon "confirmacao" css_class="h-3 w-3" %}
+                                    Assinado por {{ contract.signed_name }}
+                                </span>
+                                <p class="text-xs text-slate-muted mt-0.5">{{ contract.signed_at|date:"d/m/Y H:i" }}</p>
+                            {% else %}
+                                <a href="{% url 'sales:contract-sign' contract.signature_token %}"
+                                   target="_blank"
+                                   class="flex items-center gap-2 text-sm text-info hover:underline break-all">
+                                    {% icon "exportar" css_class="h-4 w-4 shrink-0" %}
+                                    Enviar link ao cliente
+                                </a>
+                            {% endif %}
+                        </div>
                     {% endif %}
                 </div>
+                {# Proposta vinculada #}
+                {% if contract.proposal %}
+                    <div class="card p-4">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-muted mb-2">Proposta</h3>
+                        <a href="{% url 'sales:proposal-detail' contract.proposal.pk %}"
+                           class="flex items-center gap-2 text-sm text-solar-600 hover:underline">
+                            {% icon "arquivo_linha" css_class="h-4 w-4" %}
+                            {{ contract.proposal.code }}
+                        </a>
+                    </div>
+                {% endif %}
+                <c-meta-card :obj="contract" />
             </div>
         </div>
     </div>
-{% endblock %}
+{% endblock content %}

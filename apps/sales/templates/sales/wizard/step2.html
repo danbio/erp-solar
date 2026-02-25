@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% load icons %}
+{% load filters %}
+{% block title %}Dimensionamento — {{ proposal.code }}{% endblock title %}
+{% block content %}
+<div class="space-y-6">
+    {% url 'sales:proposal-list' as proposal_list_url %}
+    <c-breadcrumb parent_label="Propostas" :parent_url="proposal_list_url" current_label="Dimensionamento" />
+
+    {% include "sales/partials/_wizard_stepper.html" with current_step=current_step proposal=proposal %}
+
+    <form method="post" class="space-y-6" novalidate>
+        {% csrf_token %}
+
+        {# ── Método de Dimensionamento ──────────────────────── #}
+        <div class="card p-6 lg:p-8">
+            <h1 class="text-xl font-bold text-slate-title mb-1">Dimensionamento</h1>
+            <p class="text-sm text-slate-text mb-6">
+                Configure os parâmetros técnicos e defina a potência do sistema.
+            </p>
+
+            {# Selecione método #}
+            <div class="mb-6">
+                <h2 class="section-title mb-3">Método de Cálculo</h2>
+                <div class="flex gap-4">
+                    <label class="flex flex-1 cursor-pointer items-center gap-3 rounded-lg border-2 p-4 transition
+                                  has-checked:border-solar-500 has-checked:bg-solar-500/5
+                                  border-slate-border hover:border-solar-300">
+                        <input type="radio" name="sizing_method" value="by_consumption"
+                               class="sr-only peer"
+                               {% if form.sizing_method.value == "by_consumption" or not form.sizing_method.value %}checked{% endif %}>
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-solar-500/10 text-solar-500">
+                            {% icon "grafico" css_class="h-5 w-5" %}
+                        </span>
+                        <div>
+                            <span class="block text-sm font-semibold text-slate-title">Por consumo mensal</span>
+                            <span class="text-xs text-slate-text">Informe a conta de luz para dimensionar automaticamente</span>
+                        </div>
+                    </label>
+                    <label class="flex flex-1 cursor-pointer items-center gap-3 rounded-lg border-2 p-4 transition
+                                  has-checked:border-solar-500 has-checked:bg-solar-500/5
+                                  border-slate-border hover:border-solar-300">
+                        <input type="radio" name="sizing_method" value="by_kwp"
+                               class="sr-only peer"
+                               {% if form.sizing_method.value == "by_kwp" %}checked{% endif %}>
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ocean-500/10 text-ocean-500">
+                            {% icon "configuracao" css_class="h-5 w-5" %}
+                        </span>
+                        <div>
+                            <span class="block text-sm font-semibold text-slate-title">Por potência (kWp)</span>
+                            <span class="text-xs text-slate-text">Informe a potência desejada diretamente</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-3">
+            {# ── Coluna principal ───────────────────────────────── #}
+            <div class="lg:col-span-2 space-y-6">
+                {# Configuração elétrica #}
+                <div class="card p-6">
+                    <h2 class="section-title mb-4">
+                        {% icon "configuracao_linha" css_class="inline h-4 w-4 mr-1" %}
+                        Configuração Elétrica
+                    </h2>
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">Tensão da rede</label>
+                            {{ form.grid_voltage }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">Tipo de fase</label>
+                            {{ form.phase_type }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">Tipo de inversor</label>
+                            {{ form.inverter_type }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">Tipo de projeto</label>
+                            {{ form.project_type }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">Concessionária</label>
+                            {{ form.utility_company }}
+                        </div>
+                    </div>
+                </div>
+
+                {# Consumo mensal (exibido se by_consumption) #}
+                <div id="consumption-section" class="card p-6">
+                    <h2 class="section-title mb-4">
+                        {% icon "grafico_linha" css_class="inline h-4 w-4 mr-1" %}
+                        Consumo Mensal (kWh)
+                    </h2>
+                    <p class="text-xs text-slate-text mb-4">
+                        Informe o consumo de pelo menos 1 mês. Para melhor resultado, insira os 12 meses.
+                    </p>
+                    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                        {% with "Jan,Fev,Mar,Abr,Mai,Jun,Jul,Ago,Set,Out,Nov,Dez" as month_list %}
+                        {% for label in month_list|split:"," %}
+                        <div>
+                            <label class="block text-xs text-slate-text">{{ label }}</label>
+                            <input type="hidden" name="month_{{ forloop.counter0 }}" value="{{ label }}">
+                            <input type="number" name="kwh_{{ forloop.counter0 }}"
+                                   class="mt-1 block w-full rounded-lg border border-slate-border px-3 py-2 text-sm text-slate-text shadow-sm focus:border-solar-500 focus:ring-2 focus:ring-solar-500 focus:outline-none"
+                                   placeholder="kWh" min="0" step="1">
+                        </div>
+                        {% endfor %}
+                        {% endwith %}
+                    </div>
+
+                    {# Botão para calcular kWp via HTMX #}
+                    <div class="mt-4 flex items-center gap-4">
+                        <button type="button"
+                                class="btn-secondary"
+                                hx-post="{% url 'sales:wizard-calc-potencia' proposal.pk %}"
+                                hx-include="[name^='kwh_'],[name^='month_'],#id_hsp_used,#id_loss_factor"
+                                hx-target="#calc-result"
+                                hx-swap="innerHTML">
+                            {% icon "grafico" css_class="h-4 w-4" %}
+                            Calcular Potência
+                        </button>
+                        <div id="calc-result" class="flex-1"></div>
+                    </div>
+                </div>
+
+                {# Potência direta (exibido se by_kwp) #}
+                <div id="kwp-section" class="card p-6">
+                    <h2 class="section-title mb-4">Potência do Sistema</h2>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">
+                                Potência (kWp) <span class="text-danger">*</span>
+                            </label>
+                            {{ form.system_kwp }}
+                            {% if form.system_kwp.errors %}<p class="mt-1 text-xs text-danger">{{ form.system_kwp.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# ── Sidebar ────────────────────────────────────────── #}
+            <div class="space-y-6">
+                {# Parâmetros técnicos #}
+                <div class="card p-6">
+                    <h2 class="section-title mb-4">
+                        {% icon "ferramenta_linha" css_class="inline h-4 w-4 mr-1" %}
+                        Parâmetros Técnicos
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">
+                                HSP (horas/dia)
+                                {% if hsp_auto %}<span class="text-xs text-success ml-1">(auto: {{ hsp_auto }})</span>{% endif %}
+                            </label>
+                            {{ form.hsp_used }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">Fator de perda</label>
+                            {{ form.loss_factor }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">Tarifa (R$/kWh)</label>
+                            {{ form.tariff_kwh_used }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-text">Simultaneidade</label>
+                            {{ form.simultaneity_pct }}
+                        </div>
+                    </div>
+                </div>
+
+                {# Resumo (se já tem kWp) #}
+                {% if proposal.system_kwp and proposal.system_kwp > 0 %}
+                <div class="card border-solar-500 bg-solar-500/5 p-6">
+                    <h2 class="section-title text-solar-600 mb-3">Resumo Atual</h2>
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <dt class="text-slate-text">Potência</dt>
+                            <dd class="font-semibold text-slate-title">{{ proposal.system_kwp }} kWp</dd>
+                        </div>
+                        {% if proposal.estimated_generation_kwh %}
+                        <div class="flex justify-between">
+                            <dt class="text-slate-text">Geração/mês</dt>
+                            <dd class="font-semibold text-slate-title">{{ proposal.estimated_generation_kwh }} kWh</dd>
+                        </div>
+                        {% endif %}
+                        {% if proposal.monthly_savings %}
+                        <div class="flex justify-between">
+                            <dt class="text-slate-text">Economia/mês</dt>
+                            <dd class="font-semibold text-success">R$ {{ proposal.monthly_savings }}</dd>
+                        </div>
+                        {% endif %}
+                    </dl>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {# ── Ações ──────────────────────────────────────────── #}
+        <div class="flex items-center justify-between border-t border-slate-border pt-6">
+            <a href="{% url 'sales:proposal-wizard-step1' %}?edit={{ proposal.pk }}" class="btn-secondary">
+                {% icon "seta_volta" css_class="h-4 w-4" %}
+                Voltar
+            </a>
+            <button type="submit" class="btn-primary">
+                Próximo: Módulos
+                {% icon "seta_frente" css_class="h-4 w-4" %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+(function() {
+    const consumptionSection = document.getElementById('consumption-section');
+    const kwpSection = document.getElementById('kwp-section');
+    const radios = document.querySelectorAll('input[name="sizing_method"]');
+
+    function toggleSections() {
+        const method = document.querySelector('input[name="sizing_method"]:checked');
+        if (!method) return;
+        if (method.value === 'by_consumption') {
+            consumptionSection.classList.remove('hidden');
+            kwpSection.classList.add('hidden');
+        } else {
+            consumptionSection.classList.add('hidden');
+            kwpSection.classList.remove('hidden');
+        }
+    }
+
+    radios.forEach(r => r.addEventListener('change', toggleSections));
+    toggleSections();
+
+    // Pré-popular consumo mensal salvo
+    const savedKwh = JSON.parse('{{ monthly_kwh_json|escapejs }}');
+    Object.entries(savedKwh).forEach(([idx, val]) => {
+        const input = document.querySelector(`input[name="kwh_${idx}"]`);
+        if (input && val) input.value = val;
+    });
+})();
+</script>
+{% endblock content %}

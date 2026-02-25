@@ -69,7 +69,8 @@ erp-solar/
 │   ├── core/            # home, institucional, healthcheck
 │   ├── users/           # autenticação, perfil, permissões
 │   ├── crm/             # lead, origem, funil comercial
-│   ├── sales/           # oportunidade, proposta, contrato
+│   ├── catalog/         # fornecedores, catálogo de produtos, config solar
+│   ├── sales/           # propostas, contratos, dimensionamento, precificação
 │   ├── engineering/     # vistoria, projeto, homologação
 │   ├── billing/         # cobrança da entrada, webhook, conciliação
 │   ├── installation/    # ordem de serviço, execução, comissionamento
@@ -91,10 +92,17 @@ erp-solar/
 - `LeadActivity`
 - `LeadSource`
 
+## `catalog` (NOVO — ADR-001)
+
+- `Supplier` — Fornecedor de equipamentos (Intelbras, Soollar, etc.)
+- `Product` — Item do catálogo (painel, inversor, estrutura, acessórios)
+- `SolarConfig` — Configurações dinâmicas (tarifa, HSP, markup, taxas de financiamento)
+- `SolarSizingService` — Motor de dimensionamento e precificação
+
 ## `sales`
 
-- `Opportunity`
-- `Proposal`
+- `Proposal` (refatorada: vincula ao catálogo, campos de serviço, geração estimada)
+- `ProposalItem` (FK opcional para `Product`, sugestão automática de kit)
 - `Contract`
 
 ## `engineering`
@@ -200,39 +208,54 @@ Esses itens podem ser avaliados em **pós-MVP** por ADR.
 - Template base (`base.html`) com Tailwind + HTMX + partials.
 - Definição formal do fluxo e estados do negócio.
 
-## Semanas 3-4 — CRM + Vendas
+## Semanas 3-4 — CRM + Catálogo
 
 - `crm`: leads, origem, pipeline.
-- `sales`: oportunidade, proposta e contrato.
+- `catalog`: fornecedores, catálogo de produtos, `SolarConfig`.
+- Admin editável para parâmetros de dimensionamento e precificação.
+
+## Semanas 5-6 — Vendas (Propostas + Dimensionamento)
+
+- `sales`: proposta vinculada ao catálogo, dimensionamento híbrido.
+- Motor de precificação com trava de margem (R$/Wp mínimo).
+- Dashboard de simulação interativo (HTMX).
+- Saída WhatsApp (botão "Copiar resumo") e fluxo de assinatura digital.
 - Telas templates-first com HTMX.
 
-## Semanas 5-6 — Engenharia
+## Semanas 7-8 — Engenharia
 
-- vistoria técnica, dados de consumo e dimensionamento.
+- vistoria técnica, dados de consumo e dimensionamento final.
 - documentação de homologação.
 
-## Semanas 7-8 — Faturamento (Gate)
+## Semanas 9-10 — Faturamento (Gate)
 
 - emissão de cobrança de entrada.
 - integração de pagamento e webhook com idempotência.
 - transição para `ReadyToInstall` condicionada a entrada paga.
 
-## Semanas 9-10 — Instalação
+## Semanas 11-12 — Instalação
 
 - ordem de serviço e checklist de execução.
 - comissionamento e aceite.
 
-## Semanas 11-12 — Pós-venda/O&M
+## Semanas 11-12 — Instalação
+
+- ordem de serviço e checklist de execução.
+- comissionamento e aceite.
+
+## Semanas 13-14 — Pós-venda/O&M
 
 - abertura e gestão de chamados.
 - planos de manutenção preventiva e corretiva.
 
-## Semanas 13-14 — Estoque + Compras
+## Semanas 15-16 — Estoque + Integrações
 
 - kits e itens críticos por obra.
 - baixa e reserva de estoque por ordem de serviço.
+- Integração com APIs de fornecedores (catálogo automático).
+- PDF profissional de proposta (WeasyPrint).
 
-## Semanas 15-16 — Hardening e Go-live
+## Semanas 17-18 — Hardening e Go-live
 
 - segurança, testes, monitoramento e backup.
 - UAT, treinamento e virada assistida.

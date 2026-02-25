@@ -1,0 +1,23 @@
+{% comment %}
+Resultado do cálculo de potência via HTMX.
+Contexto: kwp, avg_kwh, generation, hsp, count
+{% endcomment %}
+<div class="rounded-lg border border-success/30 bg-success/5 px-4 py-3 animate-fade-in">
+    <div class="flex flex-wrap items-center gap-4 text-sm">
+        <div>
+            <span class="text-slate-text">Consumo médio:</span>
+            <strong class="text-slate-title">{{ avg_kwh }} kWh</strong>
+            <span class="text-xs text-slate-muted">({{ count }} meses)</span>
+        </div>
+        <div class="h-4 w-px bg-slate-border"></div>
+        <div>
+            <span class="text-slate-text">Potência sugerida:</span>
+            <strong class="text-solar-600">{{ kwp }} kWp</strong>
+        </div>
+        <div class="h-4 w-px bg-slate-border"></div>
+        <div>
+            <span class="text-slate-text">Geração estimada:</span>
+            <strong class="text-success">{{ generation }} kWh/mês</strong>
+        </div>
+    </div>
+</div>

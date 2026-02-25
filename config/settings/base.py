@@ -3,6 +3,7 @@ Configurações base do Django para o ERP Solar.
 Compartilhadas entre development e production.
 """
 
+import os
 from pathlib import Path
 
 from decouple import Csv, config
@@ -25,15 +26,19 @@ DJANGO_APPS = [
     "django.contrib.humanize",
 ]
 
-THIRD_PARTY_APPS: list[str] = []
+THIRD_PARTY_APPS: list[str] = [
+    "django_cotton",
+]
 
 LOCAL_APPS = [
     "apps.core",
     "apps.users",
     "apps.crm",
+    "apps.catalog",
     "apps.sales",
     "apps.billing",
     "apps.installation",
+    "apps.inventory",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -58,13 +63,20 @@ TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [BASE_DIR / "templates"],
-        "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.debug",
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+            ],
+            "loaders": [
+                "django_cotton.cotton_loader.Loader",
+                "django.template.loaders.filesystem.Loader",
+                "django.template.loaders.app_directories.Loader",
+            ],
+            "builtins": [
+                "django_cotton.templatetags.cotton",
             ],
         },
     },
@@ -108,7 +120,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LOGIN_URL = "users:login"
 LOGIN_REDIRECT_URL = "core:home"
-LOGOUT_REDIRECT_URL = "core:home"
+LOGOUT_REDIRECT_URL = "users:login"
 
 # ─── Internacionalização ────────────────────────────────────────────
 LANGUAGE_CODE = "pt-br"
@@ -133,3 +145,36 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 # ─── Chave primária padrão ──────────────────────────────────────────
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# ─── Logging ────────────────────────────────────────────────────────
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "{levelname} {asctime} {module} {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "level": "INFO",
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+        },
+    },
+    "loggers": {
+        # Logger do Django — nível controlável via env DJANGO_LOG_LEVEL
+        "django": {
+            "handlers": ["console"],
+            "level": os.getenv("DJANGO_LOG_LEVEL", "INFO"),
+            "propagate": False,
+        },
+        # Logger das apps locais (apps.crm, apps.sales, etc.)
+        "apps": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}

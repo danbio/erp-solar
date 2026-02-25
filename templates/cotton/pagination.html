@@ -1,0 +1,20 @@
+<!-- Paginação: page_obj (obrigatório), extra_params — query string sem "?" (opcional, ex: "status=lead") -->
+<c-vars extra_params="" />
+{% if page_obj.has_other_pages %}
+    <nav class="flex items-center justify-between" aria-label="Paginação">
+        <p class="text-sm text-slate-text">
+            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+            <span class="text-slate-muted">({{ page_obj.paginator.count }} registro{{ page_obj.paginator.count|pluralize }})</span>
+        </p>
+        <div class="flex gap-2">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if extra_params %}&{{ extra_params }}{% endif %}"
+                   class="btn-secondary py-1.5 px-3 text-sm font-normal">← Anterior</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if extra_params %}&{{ extra_params }}{% endif %}"
+                   class="btn-secondary py-1.5 px-3 text-sm font-normal">Próxima →</a>
+            {% endif %}
+        </div>
+    </nav>
+{% endif %}

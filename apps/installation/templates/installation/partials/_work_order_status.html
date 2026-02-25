@@ -1,68 +1,81 @@
-{# Partial HTMX: status + ações da OS #}
+{# Partial HTMX: status + ações da OS. Retornado como fragmento via hx-swap="outerHTML". #}
 {% load icons %}
 <div id="work-order-status-area">
-    <div class="mb-4">
-        {% with status=work_order.status %}
+    {% with status=work_order.status %}
+        {# ── Badge de status atual ─────────────────────────── #}
+        <div class="mb-4">
             {% if status == "scheduled" %}
-                <span class="inline-flex rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">Agendada</span>
+                <span class="badge badge-info">Agendada</span>
             {% elif status == "in_progress" %}
-                <span class="inline-flex rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">Em Execução</span>
+                <span class="badge badge-warning">Em Execução</span>
             {% elif status == "commissioned" %}
-                <span class="inline-flex rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-800">Comissionada</span>
+                <span class="badge badge-teal">Comissionada</span>
             {% elif status == "completed" %}
-                <span class="inline-flex rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Concluída</span>
+                <span class="badge badge-success">Concluída</span>
             {% elif status == "cancelled" %}
-                <span class="inline-flex rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">Cancelada</span>
+                <span class="badge badge-danger">Cancelada</span>
             {% endif %}
-        {% endwith %}
-    </div>
-    <div class="space-y-2">
-        {% with status=work_order.status %}
+        </div>
+        {# ── Ações de transição ────────────────────────────── #}
+        <div class="space-y-2">
             {% if status == "scheduled" %}
-                <form hx-post="{% url 'installation:work-order-transition' work_order.pk 'in_progress' %}"
-                      hx-target="#work-order-status-area"
-                      hx-swap="outerHTML">
-                    {% csrf_token %}
-                    <button type="submit"
-                            class="w-full rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
-                        Iniciar Execução
-                    </button>
-                </form>
+                {# Gate de instalador: só exibe o botão se houver responsável atribuído #}
+                {% if work_order.assigned_to %}
+                    {% url 'installation:work-order-transition' work_order.pk 'in_progress' as t_url %}
+                    <c-transition-btn :url="t_url" label="Iniciar Execução" target="#work-order-status-area" />
+                {% else %}
+                    <div class="rounded-lg border border-warning bg-yellow-50 p-3 mb-2">
+                        <div class="flex items-start gap-2">
+                            {% icon "alerta" css_class="h-4 w-4 text-warning shrink-0 mt-0.5" %}
+                            <div>
+                                <p class="text-xs font-medium text-yellow-800">Responsável não atribuído</p>
+                                <p class="mt-0.5 text-xs text-yellow-700">Atribua um instalador antes de iniciar a execução.</p>
+                                <a href="{% url 'installation:work-order-update' work_order.pk %}"
+                                   class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-yellow-800 underline hover:no-underline">
+                                    {% icon "editar_linha" css_class="h-3 w-3" %}
+                                    Editar OS
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
             {% elif status == "in_progress" %}
-                <form hx-post="{% url 'installation:work-order-transition' work_order.pk 'commissioned' %}"
-                      hx-target="#work-order-status-area"
-                      hx-swap="outerHTML">
-                    {% csrf_token %}
-                    <button type="submit"
-                            class="w-full rounded-lg bg-solar-500 px-4 py-2 text-sm font-semibold text-white hover:bg-solar-600 transition">
-                        Registrar Comissionamento
-                    </button>
-                </form>
+                {# Gate de complemento: só exibe o botão se o pagamento complementar estiver confirmado #}
+                {% if work_order.contract.payment_complement_status == 'confirmed' %}
+                    {% url 'installation:work-order-transition' work_order.pk 'commissioned' as t_url %}
+                    <c-transition-btn :url="t_url" label="Registrar Comissionamento" target="#work-order-status-area" />
+                {% else %}
+                    <div class="rounded-lg border border-warning bg-yellow-50 p-3">
+                        <div class="flex items-start gap-2">
+                            {% icon "alerta" css_class="h-4 w-4 text-warning shrink-0 mt-0.5" %}
+                            <div>
+                                <p class="text-xs font-medium text-yellow-800">Pagamento complementar pendente</p>
+                                <p class="mt-0.5 text-xs text-yellow-700">Confirme o recebimento do saldo antes de registrar o comissionamento.</p>
+                                <a href="{% url 'billing:invoice-list' %}?contract={{ work_order.contract.pk }}"
+                                   class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-yellow-800 underline hover:no-underline">
+                                    {% icon "arquivo_linha" css_class="h-3 w-3" %}
+                                    Ir para Faturamento
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
             {% elif status == "commissioned" %}
-                <form hx-post="{% url 'installation:work-order-transition' work_order.pk 'completed' %}"
-                      hx-target="#work-order-status-area"
-                      hx-swap="outerHTML">
-                    {% csrf_token %}
-                    <button type="submit"
-                            class="w-full rounded-lg bg-success px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition">
-                        Concluir OS
-                    </button>
-                </form>
-            {% elif status == "completed" %}
-                <p class="text-sm text-slate-muted text-center">OS concluída.</p>
+                {% url 'installation:work-order-transition' work_order.pk 'completed' as t_url %}
+                <c-transition-btn :url="t_url" label="Concluir OS" target="#work-order-status-area" variant="success" />
+            {% elif status == "completed" or status == "cancelled" %}
+                <p class="text-sm text-slate-muted text-center">
+                    {% if status == "completed" %}
+                        OS concluída.
+                    {% else %}
+                        OS cancelada.
+                    {% endif %}
+                </p>
             {% endif %}
             {% if status in "scheduled,in_progress" %}
-                <form hx-post="{% url 'installation:work-order-transition' work_order.pk 'cancelled' %}"
-                      hx-target="#work-order-status-area"
-                      hx-swap="outerHTML"
-                      hx-confirm="Cancelar esta OS?">
-                    {% csrf_token %}
-                    <button type="submit"
-                            class="w-full rounded-lg border border-danger px-4 py-2 text-sm font-medium text-danger hover:bg-red-50 transition">
-                        Cancelar OS
-                    </button>
-                </form>
+                {% url 'installation:work-order-transition' work_order.pk 'cancelled' as cancel_url %}
+                <c-transition-btn :url="cancel_url" label="Cancelar OS" target="#work-order-status-area" variant="danger" confirm="Cancelar esta OS?" />
             {% endif %}
-        {% endwith %}
-    </div>
+        </div>
+    {% endwith %}
 </div>

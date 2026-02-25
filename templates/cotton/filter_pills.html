@@ -1,0 +1,16 @@
+<!-- Pills de filtro: choices (lista de tuplas), current, param (padrão: "status"), all_label -->
+<c-vars param="status" all_label="Todas" />
+<div class="flex flex-wrap gap-2"
+     role="group"
+     aria-label="Filtro por status">
+    <a href="?"
+       class="rounded-full px-3 py-1 text-sm transition {% if not current %}bg-solar-500 text-white{% else %}bg-white border border-slate-border text-slate-text hover:bg-slate-bg{% endif %}">
+        {{ all_label }}
+    </a>
+    {% for sv, sl in choices %}
+        <a href="?{{ param }}={{ sv }}"
+           class="rounded-full px-3 py-1 text-sm transition {% if current == sv %}bg-solar-500 text-white{% else %}bg-white border border-slate-border text-slate-text hover:bg-slate-bg{% endif %}">
+            {{ sl }}
+        </a>
+    {% endfor %}
+</div>

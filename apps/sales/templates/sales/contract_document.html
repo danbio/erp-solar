@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Contrato {{ contract.code }}</title>
+        <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Arial', sans-serif; font-size: 12pt; line-height: 1.6; color: #1e293b; background: white; }
+        .page { max-width: 800px; margin: 0 auto; padding: 40px; }
+        h1 { font-size: 18pt; font-weight: bold; text-align: center; margin-bottom: 4px; color: #0f172a; }
+        .subtitle { text-align: center; color: #64748b; font-size: 10pt; margin-bottom: 32px; }
+        h2 { font-size: 11pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; margin: 24px 0 12px; }
+        table.data { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+        table.data td { padding: 4px 8px; font-size: 11pt; vertical-align: top; }
+        table.data td.label { width: 40%; color: #64748b; font-size: 10pt; }
+        table.data td.value { font-weight: 500; color: #0f172a; }
+        table.items { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 10pt; }
+        table.items th { background: #f8fafc; padding: 6px 8px; text-align: left; font-weight: 600; border: 1px solid #e2e8f0; }
+        table.items td { padding: 6px 8px; border: 1px solid #e2e8f0; }
+        table.items td.right { text-align: right; }
+        .total-row td { font-weight: bold; background: #f1f5f9; }
+        .sign-block { margin-top: 48px; display: flex; gap: 40px; }
+        .sign-line { flex: 1; border-top: 1px solid #0f172a; padding-top: 6px; text-align: center; font-size: 10pt; }
+        .footer { margin-top: 40px; text-align: center; font-size: 9pt; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+        @media print {
+            body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+            .no-print { display: none !important; }
+            .page { padding: 20px; }
+        }
+        </style>
+    </head>
+    <body>
+        <div class="page">
+            {# Topo — marca e título #}
+            <h1>CONTRATO DE INSTALAÇÃO DE SISTEMA FOTOVOLTAICO</h1>
+            <p class="subtitle">{{ contract.code }} — Emitido em {{ contract.created_at|date:"d/m/Y" }}</p>
+            {# Botão imprimir (some na impressão) #}
+            <div class="no-print" style="text-align:right; margin-bottom: 16px;">
+                <button onclick="window.print()"
+                        style="background:#f59e0b;
+                               color:white;
+                               border:none;
+                               padding:8px 20px;
+                               border-radius:8px;
+                               font-size:11pt;
+                               cursor:pointer">Imprimir / Salvar PDF</button>
+                {% if contract.signature_token and contract.sign_status != 'signed' %}
+                    <a href="{% url 'sales:contract-sign' contract.signature_token %}"
+                       target="_blank"
+                       style="background:#0ea5e9;
+                              color:white;
+                              border:none;
+                              padding:8px 20px;
+                              border-radius:8px;
+                              font-size:11pt;
+                              text-decoration:none;
+                              margin-left:8px;
+                              display:inline-block">Link de Assinatura</a>
+                {% endif %}
+            </div>
+            {# 1. Partes #}
+            <h2>1. Partes</h2>
+            <p style="margin-bottom:8px;">
+                <strong>CONTRATANTE (Cliente):</strong>
+            </p>
+            <table class="data">
+                {% with cp=contract.lead.client_profile %}
+                    {% if cp %}
+                        <tr>
+                            <td class="label">Nome / Razão Social</td>
+                            <td class="value">{{ cp.legal_name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">CPF / CNPJ</td>
+                            <td class="value">{{ cp.cpf_cnpj }}</td>
+                        </tr>
+                        {% if cp.rg %}
+                            <tr>
+                                <td class="label">RG</td>
+                                <td class="value">{{ cp.rg }} {{ cp.issuing_body }}</td>
+                            </tr>
+                        {% endif %}
+                        <tr>
+                            <td class="label">Endereço</td>
+                            <td class="value">{{ cp.full_address }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td class="label">Nome</td>
+                            <td class="value">{{ contract.lead.name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">E-mail</td>
+                            <td class="value">{{ contract.lead.email }}</td>
+                        </tr>
+                    {% endif %}
+                {% endwith %}
+            </table>
+            {# 2. Objeto #}
+            <h2>2. Objeto do Contrato</h2>
+            <p>
+                O presente contrato tem por objeto a <strong>fornecimento, instalação e comissionamento de sistema de geração de energia fotovoltaica</strong> nas especificações abaixo, no endereço de instalação indicado.
+            </p>
+            {# 3. Endereço de instalação #}
+            <h2>3. Endereço de Instalação</h2>
+            <table class="data">
+                {% if contract.install_full_address %}
+                    <tr>
+                        <td class="label">Endereço completo</td>
+                        <td class="value">{{ contract.install_full_address }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="2"
+                            style="color:#94a3b8;
+                                   font-style:italic;
+                                   padding:4px 8px">Endereço de instalação pendente de preenchimento.</td>
+                    </tr>
+                {% endif %}
+                {% if contract.utility_company %}
+                    <tr>
+                        <td class="label">Distribuidora</td>
+                        <td class="value">{{ contract.utility_company }}</td>
+                    </tr>
+                {% endif %}
+                {% if contract.connection_type %}
+                    <tr>
+                        <td class="label">Tipo de conexão</td>
+                        <td class="value">{{ contract.get_connection_type_display }}</td>
+                    </tr>
+                {% endif %}
+            </table>
+            {# 4. Especificação do sistema #}
+            <h2>4. Especificação do Sistema</h2>
+            {% if contract.equipment_description %}
+                <p style="white-space: pre-line; font-size:11pt;">{{ contract.equipment_description }}</p>
+            {% elif contract.proposal %}
+                <table class="items">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Marca / Modelo</th>
+                            <th style="text-align:right">Qtd.</th>
+                            <th style="text-align:right">Potência</th>
+                            <th style="text-align:right">Vlr. Unit.</th>
+                            <th style="text-align:right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in contract.proposal.items.all %}
+                            <tr>
+                                <td>{{ item.get_item_type_display }}</td>
+                                <td>{{ item.brand }} {{ item.model_name }}</td>
+                                <td class="right">{{ item.quantity }}</td>
+                                <td class="right">
+                                    {% if item.unit_power_w %}
+                                        {{ item.unit_power_w }} W
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td class="right">R$ {{ item.unit_price|floatformat:2 }}</td>
+                                <td class="right">R$ {{ item.line_total|floatformat:2 }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color:#94a3b8; font-style:italic;">Descrição do equipamento pendente.</p>
+            {% endif %}
+            <table class="data" style="margin-top:12px;">
+                <tr>
+                    <td class="label">Potência total instalada</td>
+                    <td class="value">{{ contract.kwp }} kWp</td>
+                </tr>
+            </table>
+            {# 5. Valor e pagamento #}
+            <h2>5. Valor e Forma de Pagamento</h2>
+            <table class="data">
+                <tr>
+                    <td class="label">Valor total do contrato</td>
+                    <td class="value" style="font-size:13pt; font-weight:bold;">R$ {{ contract.total_value|floatformat:2 }}</td>
+                </tr>
+                <tr>
+                    <td class="label">Entrada</td>
+                    <td class="value">R$ {{ contract.entry_value|floatformat:2 }}</td>
+                </tr>
+                {% if contract.payment_terms %}
+                    <tr>
+                        <td class="label">Condições de pagamento</td>
+                        <td class="value">{{ contract.payment_terms }}</td>
+                    </tr>
+                {% endif %}
+            </table>
+            {# 6. Prazo e garantia #}
+            <h2>6. Prazo e Garantia</h2>
+            <table class="data">
+                <tr>
+                    <td class="label">Prazo de instalação</td>
+                    <td class="value">{{ contract.installation_days }} dias úteis após confirmação do pagamento de entrada</td>
+                </tr>
+                <tr>
+                    <td class="label">Garantia de mão de obra</td>
+                    <td class="value">{{ contract.warranty_years }} anos</td>
+                </tr>
+            </table>
+            {# 7. Condições gerais (cláusulas padrão) #}
+            <h2>7. Condições Gerais</h2>
+            <p style="font-size:10pt; color:#475569; text-align:justify;">
+                A instalação somente será iniciada após confirmação do recebimento da entrada acordada.
+                O cliente declara ter recebido e concordado com todas as especificações técnicas descritas neste contrato.
+                Quaisquer alterações deverão ser acordadas por escrito entre as partes.
+                O contratado se exime de responsabilidade por danos decorrentes de instalação elétrica interna inadequada ou condições climáticas adversas.
+            </p>
+            {# 8. Assinatura #}
+            <h2>8. Assinatura</h2>
+            {% if contract.sign_status == 'signed' %}
+                <div style="background:#f0fdf4;
+                            border:1px solid #86efac;
+                            border-radius:8px;
+                            padding:16px;
+                            margin-top:8px">
+                    <p style="font-weight:bold; color:#166534;">✓ Contrato assinado eletronicamente</p>
+                    <p style="font-size:10pt; color:#166534; margin-top:4px;">
+                        Por: <strong>{{ contract.signed_name }}</strong> —
+                        {{ contract.signed_at|date:"d/m/Y H:i" }} (IP: {{ contract.signed_ip }})
+                    </p>
+                </div>
+            {% else %}
+                <div class="sign-block">
+                    <div class="sign-line">
+                        <p>Contratante</p>
+                        {% with cp=contract.lead.client_profile %}
+                            {% if cp %}
+                                {{ cp.legal_name }}
+                            {% else %}
+                                {{ contract.lead.name }}
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                    <div class="sign-line">
+                        <p>Contratado</p>
+                        <p>Empresa / Responsável Técnico</p>
+                    </div>
+                </div>
+                <p style="margin-top: 24px;
+                          font-size:10pt;
+                          text-align:center;
+                          color:#64748b">
+                    Local / Data: ______________________________, _____ de _______________ de {{ contract.created_at|date:"Y" }}.
+                </p>
+            {% endif %}
+            <div class="footer">Documento gerado pelo sistema ERP Solar — {{ contract.code }}</div>
+        </div>
+    </body>
+</html>

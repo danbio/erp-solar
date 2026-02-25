@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block title %}
+    Ajuste de Inventário — Estoque
+{% endblock title %}
+{% block content %}
+    <div class="space-y-6">
+        {% url 'inventory:dashboard' as dashboard_url %}
+        <c-breadcrumb parent_label="Estoque" :parent_url="dashboard_url" current_label="Ajuste de inventário" />
+        <div class="mx-auto max-w-xl">
+            <div class="card p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    {% icon "editar_linha" css_class="h-6 w-6 text-warning" %}
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-title">Ajuste de Inventário</h1>
+                        <p class="text-sm text-slate-muted">Use para corrigir divergências físicas. Toda ação é auditada.</p>
+                    </div>
+                </div>
+                <div class="mb-6 rounded-lg border border-warning bg-yellow-50 p-4 text-sm text-slate-text">
+                    <strong class="text-warning">Atenção:</strong> Ajustes de estoque são imutáveis e ficam registrados no histórico de movimentações. Esta ação é restrita a gerentes.
+                </div>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="space-y-5">
+                        {% for field in form %}
+                            <div>
+                                <label class="block text-sm font-medium text-slate-text mb-1"
+                                       for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                    {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}<p class="mt-1 text-xs text-slate-muted">{{ field.help_text }}</p>{% endif %}
+                                {% if field.errors %}<p class="mt-1 text-xs text-danger">{{ field.errors|join:", " }}</p>{% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-6 flex gap-3">
+                        <a href="{% url 'inventory:dashboard' %}"
+                           class="flex-1 rounded-lg border border-slate-border px-4 py-2 text-center text-sm font-medium text-slate-text hover:bg-gray-50 transition">
+                            Cancelar
+                        </a>
+                        <button type="submit"
+                                class="flex-1 rounded-lg bg-warning px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition"
+                                onclick="return confirm('Confirmar ajuste de inventário? Esta ação não pode ser desfeita.')">
+                            {% icon "confirmacao_linha" css_class="inline h-4 w-4 mr-1" %} Aplicar ajuste
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock content %}

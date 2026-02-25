@@ -1,0 +1,37 @@
+{# Partial: linha de item para nota de entrada (HTMX formset) #}
+{# Inserida dinamicamente via hx-get #}
+<div class="rounded-lg border border-slate-border bg-gray-50 p-4 relative"
+     id="entry-item-{{ form_index }}">
+    {# Campos ocultos do formset #}
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
+        <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-muted mb-1">Produto *</label>
+            {{ form.product }}
+            {% if form.product.errors %}<p class="text-xs text-danger mt-1">{{ form.product.errors|join:", " }}</p>{% endif %}
+        </div>
+        <div>
+            <label class="block text-xs font-medium text-slate-muted mb-1">Quantidade *</label>
+            {{ form.quantity }}
+            {% if form.quantity.errors %}<p class="text-xs text-danger mt-1">{{ form.quantity.errors|join:", " }}</p>{% endif %}
+        </div>
+        <div>
+            <label class="block text-xs font-medium text-slate-muted mb-1">Custo unit. (R$) *</label>
+            {{ form.unit_cost }}
+            {% if form.unit_cost.errors %}<p class="text-xs text-danger mt-1">{{ form.unit_cost.errors|join:", " }}</p>{% endif %}
+        </div>
+        <div class="sm:col-span-4">
+            <label class="block text-xs font-medium text-slate-muted mb-1">Números de série</label>
+            {{ form.serial_numbers }}
+        </div>
+    </div>
+    {# Botão de remover linha (HTMX oculta a div pai) #}
+    {% if form.DELETE %}
+        <div class="absolute top-2 right-2">
+            <label class="flex items-center gap-1 text-xs text-danger cursor-pointer">
+                {{ form.DELETE }}
+                <span>Remover</span>
+            </label>
+        </div>
+    {% endif %}
+</div>

@@ -14,4 +14,26 @@ urlpatterns = [
         views.LeadTransitionView.as_view(),
         name="lead-transition",
     ),
+    path(
+        "<int:pk>/selecionar-proposta-aceita/",
+        views.LeadProposalPickerView.as_view(),
+        name="lead-proposal-picker",
+    ),
+    # Atividades
+    path(
+        "<int:lead_pk>/atividades/",
+        views.LeadActivityCreateView.as_view(),
+        name="activity-create",
+    ),
+    path(
+        "atividades/<int:pk>/excluir/",
+        views.LeadActivityDeleteView.as_view(),
+        name="activity-delete",
+    ),
+    # Perfil do cliente
+    path(
+        "<int:lead_pk>/perfil/",
+        views.ClientProfileUpdateView.as_view(),
+        name="client-profile-update",
+    ),
 ]
